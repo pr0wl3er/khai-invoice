@@ -171,6 +171,7 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
       </div>
     </div>
     <div>
+      <div class="notice no-print" id="imgWarn" style="display:none;background:#fef3c7;color:#92400e"></div>
       <div class="toolbar no-print" style="justify-content:flex-end;margin-bottom:10px">
         <span class="muted" id="fitNote" style="margin-right:auto"></span><button class="btn btn-secondary" id="printInvoice">🖨 Cetak / Simpan PDF</button>
       </div>
@@ -504,7 +505,22 @@ function terbilangEnglish(n){
   return (n===0?'zero':words(n))+' Indonesian rupiah';
 }
 function getWords(amount){return settings.wordsLanguage==='en'?terbilangEnglish(amount):terbilang(amount)}
-function setImg(id,src,fallback){const el=$(id);const v=src||fallback;el.style.display='';if(el.getAttribute('src')!==v)el.src=v}
+const missingImgs={};
+function showMissing(){const k=Object.values(missingImgs),w=$('imgWarn');if(!w)return;w.style.display=k.length?'':'none';w.textContent=k.length?'⚠ Gambar tidak ditemukan: '+k.join(', ')+'. Cek nama file, ekstensi, dan folder di GitHub (huruf besar/kecil berpengaruh), atau ubah path di Settings.':''}
+function imgCandidates(src){
+  const m=src.match(/^(.*)\.(png|jpe?g|webp)$/i);if(!m)return [src];
+  const exts=['png','jpg','jpeg','webp','PNG','JPG','JPEG'],bases=[m[1],m[1].toLowerCase()];
+  return [src,...bases.flatMap(b=>exts.map(e=>b+'.'+e))].filter((v,i,a)=>a.indexOf(v)===i);
+}
+function setImg(id,src,fallback){
+  const el=$(id),v=src||fallback;
+  if(el.dataset.want===v)return;
+  el.dataset.want=v;el.removeAttribute('onerror');delete missingImgs[id];
+  const c=imgCandidates(v);let i=0;el.style.display='';
+  el.onload=()=>{delete missingImgs[id];showMissing();fitPreview()};
+  el.onerror=()=>{i++;if(i<c.length){el.src=c[i]}else{el.style.display='none';missingImgs[id]=v;showMissing()}};
+  el.src=c[0];
+}
 function applyInvoiceDisplay(){
   const h=settings.headers||{}, c=settings.columns||{}, sm=settings.summary||{};
   const map={no:'No',desc:'Description',day:'Day',qty:'Qty',price:'Harga Satuan',amount:'Jumlah'};
