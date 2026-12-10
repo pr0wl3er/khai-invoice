@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Invoice KMT">
 <meta name="theme-color" content="#1e3a8a">
+<script>if(/[?&]v=/.test(location.search))document.documentElement.classList.add("viewer")</script>
 <title>Invoice Management - PT. Khai Mahenia Trans</title>
 <style>
 :root{--primary:#1e3a8a;--primary2:#1d4ed8;--secondary:#475569;--success:#15803d;--danger:#b91c1c;--warning:#b45309;--bg:#f1f5f9;--card:#fff;--border:#cbd5e1;--text:#0f172a;--muted:#64748b}
@@ -153,6 +154,9 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
  body.no-fit .invoice-paper{max-height:none!important;overflow:visible!important}
  .inv-items-table tr,.inv-bottom-grid,.invoice-footer,.terbilang-box,.notes-box,.invoice-summary tr,.bank-item,.signature-box{break-inside:avoid;page-break-inside:avoid}
 }
+html.viewer .navbar,html.viewer .demo-banner,html.viewer #loginOverlay,html.viewer #tab-editor .page-head,html.viewer #tab-editor .notice{display:none!important}
+html.viewer body{padding-bottom:0}
+#viewerMsg{display:none;max-width:480px;margin:60px auto;padding:20px;text-align:center;background:#fff;border-radius:11px;color:#334155}
 </style>
 </head>
 <body>
@@ -174,6 +178,7 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
 </header>
 <div class="demo-banner no-print">Data tersimpan di browser dan (setelah login) di cloud Firebase. Tetap lakukan backup berkala melalui menu Pengaturan.</div>
 
+<div id="viewerMsg"></div>
 <main class="container">
 <section id="tab-dashboard" class="tab-section active">
   <div class="page-head"><h2>Beranda</h2><button class="btn btn-primary" id="dashCreate">＋ Buat Invoice Baru</button></div>
@@ -217,7 +222,7 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
     <div class="editor-form-col no-print">
       <div class="card">
         <h3 class="section-title"><span class="step">①</span> Data Invoice & Customer</h3>
-        <input type="hidden" id="invoiceId">
+        <input type="hidden" id="invoiceId"><input type="hidden" id="shareCode">
         <div class="form-row">
           <div class="form-group"><label>Nomor Invoice (bisa diedit)</label><input id="invoiceNo" class="form-control" placeholder="KMT/INV/2027/0001"></div>
           <div class="form-group"><label>Tanggal Invoice</label><input id="invoiceDate" type="date" class="form-control" required></div>
@@ -256,6 +261,10 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
           <button class="btn btn-light" id="resetEditor">Reset Form</button>
         </div>
         <p class="muted">Status pembayaran dihitung otomatis berdasarkan jumlah dibayar. Data disimpan di browser ini.</p>
+        <hr><h3 class="section-title">🔗 Bagikan ke Customer</h3>
+        <p class="muted">Buat link halaman invoice (hanya bisa dilihat, ada tombol Cetak / Simpan PDF). Perlu login. Setiap invoice disimpan, isi di link ikut diperbarui.</p>
+        <div class="form-actions"><button type="button" class="btn btn-primary" id="shareBtn">🔗 Bagikan Link</button></div>
+        <div id="shareBox" style="display:none;margin-top:10px"><input id="shareUrl" class="form-control" readonly><div class="form-actions"><button type="button" class="btn btn-light btn-sm" id="shareCopy">Salin Link</button><a class="btn btn-light btn-sm" id="shareOpen" target="_blank" rel="noopener" style="text-decoration:none">Buka</a><button type="button" class="btn btn-danger btn-sm" id="shareRevoke">Cabut Link</button></div></div>
       </div>
     </div>
     <div>
@@ -559,7 +568,7 @@ function newInvoice(){
   switchTab('editor');
 }
 function clearEditor(){
-  ['invoiceId','invoiceNo','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','notes','pdfLink'].forEach(id=>$(id).value='');setCreatorDefault();
+  ['invoiceId','invoiceNo','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','notes','pdfLink','shareCode'].forEach(id=>$(id).value='');setCreatorDefault();refreshShareBox();
   $('invoiceDate').value=today();$('discount').value=0;$('taxPercent').value=0;$('pph23Percent').value=0;$('dpAmount').value=0;$('dpDate').value='';$('signCity').value='';$('signDate').value='';$('signHide').checked=false;$('amountPaid').value=0;$('paymentStatus').value='unpaid';$('itemRows').innerHTML='';
 }
 $('resetEditor').addEventListener('click',()=>{if(confirm('Kosongkan form invoice ini?')){clearEditor();$('invoiceNo').value=nextInvoiceNo();addItemRow();updatePreview()}});
@@ -667,6 +676,7 @@ function getFormData(){
     id:$('invoiceId').value||String(Date.now()),
     invoiceNo:$('invoiceNo').value.trim(),
     createdBy:$('createdBy').value,
+    shareCode:$('shareCode').value,
     pdfLink:safeUrl($('pdfLink').value),
     invoiceDate:$('invoiceDate').value,
     customerName:$('customerName').value.trim(),
@@ -706,19 +716,22 @@ function updatePreview(){
 }
 ['invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','pph23Percent','dpAmount','dpDate','signCity','signDate','signHide','amountPaid','notes','paymentStatus','createdBy','pdfLink'].forEach(id=>$(id).addEventListener('input',updatePreview));
 $('paymentStatus').addEventListener('change',()=>{const v=$('paymentStatus').value;const total=calculate(getItems(),$('discount').value,$('taxPercent').value,$('pph23Percent').value).net;if(v==='paid')$('amountPaid').value=Math.max(0,total-(Number($('dpAmount').value)||0));else if(v==='unpaid')$('amountPaid').value=0;updatePreview()});
-$('saveInvoice').addEventListener('click',saveInvoice);
-function saveInvoice(){
+$('saveInvoice').addEventListener('click',()=>saveInvoice());
+function saveInvoice(silent){
   const d=getFormData();
-  if(!d.customerName){notify('Nama customer wajib diisi.');$('customerName').focus();return}
-  if(!d.invoiceNo){notify('Nomor invoice wajib diisi.');$('invoiceNo').focus();return}
-  if(!d.createdBy){notify('Pilih nama pembuat invoice (Dibuat oleh).');$('createdBy').focus();return}
-  if(!d.invoiceDate){notify('Tanggal invoice wajib diisi.');return}
-  if(!d.items.length||d.total<=0){notify('Tambahkan minimal satu rincian tagihan dengan jumlah lebih dari nol.');return}
-  if(invoices.some(x=>x.invoiceNo===d.invoiceNo&&x.id!==d.id)){notify('Nomor invoice sudah digunakan. Silakan buat nomor baru.');return}
+  if(!d.customerName){notify('Nama customer wajib diisi.');$('customerName').focus();return false}
+  if(!d.invoiceNo){notify('Nomor invoice wajib diisi.');$('invoiceNo').focus();return false}
+  if(!d.createdBy){notify('Pilih nama pembuat invoice (Dibuat oleh).');$('createdBy').focus();return false}
+  if(!d.invoiceDate){notify('Tanggal invoice wajib diisi.');return false}
+  if(!d.items.length||d.total<=0){notify('Tambahkan minimal satu rincian tagihan dengan jumlah lebih dari nol.');return false}
+  if(invoices.some(x=>x.invoiceNo===d.invoiceNo&&x.id!==d.id)){notify('Nomor invoice sudah digunakan. Silakan buat nomor baru.');return false}
   try{localStorage.setItem(CREATOR_KEY,d.createdBy)}catch(e){}
   const index=invoices.findIndex(x=>x.id===d.id);
   if(index>=0)invoices[index]=d;else invoices.unshift(d);
-  saveAll();renderDashboard();renderList();notify('Invoice berhasil disimpan.');$('invoiceId').value=d.id;$('editorHeading').textContent='Invoice '+d.invoiceNo;
+  saveAll();renderDashboard();renderList();if(silent!==true)notify('Invoice berhasil disimpan.');$('invoiceId').value=d.id;$('editorHeading').textContent='Invoice '+d.invoiceNo;
+
+  if(d.shareCode&&fb&&fb.uid)pushShared(d).catch(e=>console.error(e));
+  return true;
 }
 function editInvoice(id){
   setViewOnly(false);
@@ -727,7 +740,7 @@ function editInvoice(id){
   const fields=['invoiceId','invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','amountPaid','notes'];
   const map={invoiceId:'id',invoiceNo:'invoiceNo',invoiceDate:'invoiceDate',customerName:'customerName',customerAddress:'customerAddress',customerContact:'customerContact',poNumber:'poNumber',periodStart:'periodStart',periodEnd:'periodEnd',dueDate:'dueDate',discount:'discount',taxPercent:'taxPercent',amountPaid:'amountPaid',notes:'notes'};
   fields.forEach(id=>$(id).value=d[map[id]]??(id==='discount'||id==='taxPercent'||id==='amountPaid'?0:''));
-  $('paymentStatus').value=d.status||'unpaid';$('createdBy').value=d.createdBy||'';$('pdfLink').value=d.pdfLink||'';
+  $('paymentStatus').value=d.status||'unpaid';$('createdBy').value=d.createdBy||'';$('pdfLink').value=d.pdfLink||'';$('shareCode').value=d.shareCode||'';refreshShareBox();
   $('pph23Percent').value=d.pphPercent??0;$('dpAmount').value=d.dp??0;$('dpDate').value=d.dpDate||'';$('signCity').value=d.signCity||'';$('signDate').value=d.signDate||'';$('signHide').checked=!!d.signHide;(d.items||[]).forEach(item=>addItemRow(item));if(!d.items?.length)addItemRow();
   $('editorHeading').textContent='Edit Invoice '+d.invoiceNo;updatePreview();switchTab('editor');
 }
@@ -954,14 +967,60 @@ $('cloudDown').addEventListener('click',async()=>{
   try{await cloudLoad()}catch(e){alert('Gagal: '+e.message)}
 });
 
+/* ===== Bagikan link invoice ===== */
+const shareUrl=c=>location.origin+location.pathname+'?v='+c;
+function refreshShareBox(){const c=$('shareCode').value;$('shareBox').style.display=c?'':'none';if(c){$('shareUrl').value=shareUrl(c);$('shareOpen').href=shareUrl(c)}}
+async function pushShared(d){
+  const snap={ownerUid:fb.uid,sharedAt:new Date().toISOString(),invoice:{...d,pdfLink:(d.pdfLink&&!d.pdfLink.includes('?v='))?d.pdfLink:''},settings};
+  await fb.F.setDoc(fb.F.doc(fb.db,'shared',d.shareCode),JSON.parse(JSON.stringify(snap)));
+}
+$('shareBtn').addEventListener('click',async()=>{
+  if(!fb||!fb.uid){notify('Login dulu untuk membagikan link (mode lokal tidak bisa).');return}
+  const oldCode=$('shareCode').value,oldLink=$('pdfLink').value;
+  let code=oldCode;
+  if(!code){const a=new Uint8Array(16);crypto.getRandomValues(a);code=[...a].map(b=>b.toString(16).padStart(2,'0')).join('')}
+  $('shareCode').value=code;
+  const cur=$('pdfLink').value.trim();if(!cur||cur.includes('?v='))$('pdfLink').value=shareUrl(code);
+  if(!saveInvoice(true)){$('shareCode').value=oldCode;$('pdfLink').value=oldLink;return}
+  try{await pushShared(invoices.find(x=>x.id===$('invoiceId').value)||getFormData())}
+  catch(e){console.error(e);notify('Gagal membuat link: '+e.message+'\nPastikan aturan Firestore untuk koleksi "shared" sudah dipasang.');return}
+  refreshShareBox();updatePreview();notify('Link siap dibagikan. Klik "Salin Link".');
+});
+$('shareCopy').addEventListener('click',async()=>{const i=$('shareUrl');i.select();try{await navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}notify('Link tersalin.')});
+$('shareRevoke').addEventListener('click',async()=>{
+  const code=$('shareCode').value;if(!code||!fb||!fb.uid)return;
+  if(!confirm('Cabut link? Customer tidak bisa membuka invoice ini lagi lewat link tersebut.'))return;
+  try{await fb.F.deleteDoc(fb.F.doc(fb.db,'shared',code))}catch(e){notify('Gagal mencabut link: '+e.message);return}
+  $('shareCode').value='';if($('pdfLink').value.includes('?v='))$('pdfLink').value='';
+  if($('invoiceId').value)saveInvoice(true);
+  refreshShareBox();updatePreview();notify('Link sudah dicabut.');
+});
+/* ===== Mode customer (?v=kode): hanya tampilkan invoice ===== */
+const VIEW_CODE=new URLSearchParams(location.search).get('v');
+async function initViewer(){
+  const show=m=>{document.querySelector('main').style.display='none';const e=$('viewerMsg');e.textContent=m;e.style.display='block'};
+  let mods=null;
+  for(const v of ['13.4.0','13.2.0','13.1.0']){try{const b=`https://www.gstatic.com/firebasejs/${v}/`;mods=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-firestore.js')]);break}catch(e){}}
+  if(!mods){show('Invoice tidak dapat dimuat. Periksa koneksi internet Anda.');return}
+  try{
+    if(!/^[0-9a-f]{32}$/.test(VIEW_CODE||''))throw new Error('kode');
+    const [A0,F]=mods,db=F.getFirestore(A0.initializeApp(FB_CONFIG));
+    const snap=await F.getDoc(F.doc(db,'shared',VIEW_CODE));
+    if(!snap.exists()){show('Link invoice tidak ditemukan atau sudah dicabut.');return}
+    const data=snap.data();
+    settings=mergeSettings(data.settings);invoices=[data.invoice];
+    fillCreators();applyInvoiceDisplay();editInvoice(data.invoice.id);setViewOnly(true);
+    document.title='Invoice '+(data.invoice.invoiceNo||'');
+  }catch(e){console.error(e);show('Link invoice tidak valid atau tidak dapat dibuka.')}
+}
+
 function labelCells(id){const tb=$(id),ths=[...tb.closest('table').querySelectorAll('thead th')].map(x=>x.textContent.trim());tb.querySelectorAll('tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(ths[i]&&!td.classList.contains('empty'))td.setAttribute('data-label',ths[i])}))}
 function init(){
   fillCreators();renderDashboard();renderList();fillSettings();applyInvoiceDisplay();
   $('invoiceNo').value=nextInvoiceNo();$('invoiceDate').value=today();addItemRow();updatePreview();
 }
-init();
-initCloud();
-(async()=>{if(settings.signature&&!settings.signTrimmed){try{
+if(VIEW_CODE){initViewer()}else{init();initCloud()}
+(async()=>{if(!VIEW_CODE&&settings.signature&&!settings.signTrimmed){try{
   const im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=settings.signature});
   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);
   settings.signature=trimCanvas(c).toDataURL('image/png');settings.signTrimmed=true;saveSettingsData();updateSignThumb();updatePreview();
