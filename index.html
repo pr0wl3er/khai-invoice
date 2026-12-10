@@ -156,6 +156,8 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
 }
 html.viewer .navbar,html.viewer .demo-banner,html.viewer #loginOverlay,html.viewer #tab-editor .page-head,html.viewer #tab-editor .notice{display:none!important}
 html.viewer body{padding-bottom:0}
+html.viewer .tab-section{display:none}html.viewer #tab-editor.active{display:block}
+html.viewer #viewerMsg{display:block}
 #viewerMsg{display:none;max-width:480px;margin:60px auto;padding:20px;text-align:center;background:#fff;border-radius:11px;color:#334155}
 </style>
 </head>
@@ -178,7 +180,7 @@ html.viewer body{padding-bottom:0}
 </header>
 <div class="demo-banner no-print">Data tersimpan di browser dan (setelah login) di cloud Firebase. Tetap lakukan backup berkala melalui menu Pengaturan.</div>
 
-<div id="viewerMsg"></div>
+<div id="viewerMsg">Memuat invoice…</div>
 <main class="container">
 <section id="tab-dashboard" class="tab-section active">
   <div class="page-head"><h2>Beranda</h2><button class="btn btn-primary" id="dashCreate">＋ Buat Invoice Baru</button></div>
@@ -1010,7 +1012,7 @@ async function initViewer(){
     const data=snap.data();
     settings=mergeSettings(data.settings);invoices=[data.invoice];
     fillCreators();applyInvoiceDisplay();editInvoice(data.invoice.id);setViewOnly(true);
-    document.title='Invoice '+(data.invoice.invoiceNo||'');
+    document.title='Invoice '+(data.invoice.invoiceNo||'');$('viewerMsg').style.display='none';
   }catch(e){console.error(e);show('Link invoice tidak valid atau tidak dapat dibuka.')}
 }
 
