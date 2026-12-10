@@ -20,9 +20,9 @@ button,input,select,textarea{font:inherit}
 .page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .page-head h2{font-size:22px;margin:0}
 .card,.stat-card{background:var(--card);border-radius:11px;padding:19px;box-shadow:0 1px 5px #0000000d;margin-bottom:18px}
-.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:18px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-bottom:18px}
 .stat-card{margin:0;border-left:5px solid var(--primary)}.stat-card.paid{border-left-color:var(--success)}.stat-card.unpaid{border-left-color:var(--warning)}
-.stat-card h3{margin:0 0 8px;color:var(--secondary);font-size:13px}.stat-card .num{font-size:27px;font-weight:750}
+.stat-card h3{margin:0 0 8px;color:var(--secondary);font-size:13px}.stat-card .num{font-size:27px;font-weight:750}.stat-card .num.money{font-size:21px}.stat-card.rev{border-left-color:#7c3aed}.data-table tr.total-row td{font-weight:800;background:#f8fafc}
 .btn{border:0;border-radius:7px;padding:9px 13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:650;font-size:13px;cursor:pointer}
 .btn-primary{background:var(--primary);color:white}.btn-primary:hover{background:var(--primary2)}
 .btn-success{background:var(--success);color:#fff}.btn-danger{background:var(--danger);color:#fff}.btn-secondary{background:var(--secondary);color:#fff}.btn-light{background:#e2e8f0;color:#0f172a}.btn-sm{padding:6px 9px;font-size:12px}
@@ -71,14 +71,14 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13px;min-width:72
 .payment-box h4{margin:0 0 6px;color:var(--primary);font-size:11px}
 .bank-item{margin-bottom:10px}.bank-name{display:flex;align-items:center;gap:8px;margin-bottom:3px;font-size:12px}.bank-logo{height:28px;max-width:100px;object-fit:contain}.bank-table{border-collapse:collapse}.bank-table td{padding:0 4px 0 0;vertical-align:top}.bank-table td:first-child{width:92px}.notes-box{margin-top:10px;border:1px solid #cbd5e1;padding:7px 10px;font-size:10px}.notes-box div{white-space:pre-line}
 .signature-box{text-align:center;display:flex;flex-direction:column;align-items:center}
-.signature-space{height:65px;width:100%;display:flex;align-items:center;justify-content:center}.signature-space img{max-height:62px;max-width:150px;object-fit:contain}.signature-name{font-weight:700;text-decoration:underline}
+.signature-space{height:94px;width:100%;display:flex;align-items:center;justify-content:center}.signature-space img{max-height:90px;max-width:220px;object-fit:contain}.signature-name{font-weight:700;text-decoration:underline}
 .invoice-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:10px;color:#334155}.foot-right{text-align:right}.thanks-img{display:block;max-height:46px;max-width:170px;object-fit:contain;margin-bottom:4px}.foot-thank1{font-weight:700;color:var(--primary)}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .search-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.search-row .form-control{max-width:260px}
 .empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 .notice{padding:10px 12px;background:#eff6ff;color:#1e40af;border-radius:7px;font-size:12px;margin-bottom:13px}
-hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
-@media(max-width:900px){.editor-layout{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+details.sec{border:1px solid var(--border);border-radius:9px;margin-bottom:10px;background:#fff;padding-bottom:6px}details.sec>summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:14px;list-style:none;background:#f1f5f9;border-radius:9px;margin-bottom:10px}details.sec[open]>summary{border-radius:9px 9px 0 0}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::after{content:'▾';float:right;color:var(--muted)}details.sec[open]>summary::after{content:'▴'}details.sec>:not(summary){margin-left:14px;margin-right:14px}details.sec h4{margin:12px 14px 8px}.grp{margin:6px 0 10px;color:var(--secondary);font-size:13px}.step{color:var(--primary)}hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
+@media(max-width:900px){.editor-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.navbar{padding:12px}.navbar h1{font-size:15px}.nav-links{width:100%}.nav-btn{flex:1;font-size:11px;padding:8px 6px}.container{padding:0 10px;margin:14px auto}.page-head h2{font-size:19px}.stats-grid{grid-template-columns:1fr}.stat-card{padding:14px}.stat-card .num{font-size:23px}.card{padding:14px}.form-row,.form-row-3{grid-template-columns:1fr}.search-row .form-control{max-width:none;width:100%}}
 @media print{
  @page{size:A4 portrait;margin:12.7mm}
@@ -93,21 +93,30 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
 <header class="navbar no-print">
   <h1>PT. KHAI MAHENIA TRANS — INVOICE MANAGEMENT 2027</h1>
   <nav class="nav-links">
-    <button class="nav-btn active" data-tab="dashboard">▦ Dashboard</button>
+    <button class="nav-btn active" data-tab="dashboard">🏠 Beranda</button>
     <button class="nav-btn" data-tab="list">▤ Daftar Invoice</button>
     <button class="nav-btn" id="navCreate">＋ Buat Invoice</button>
-    <button class="nav-btn" data-tab="settings">⚙ Settings</button>
+    <button class="nav-btn" data-tab="settings">⚙ Pengaturan</button>
   </nav>
 </header>
 <div class="demo-banner no-print">Data tersimpan di browser perangkat ini. Lakukan backup secara berkala melalui menu Settings.</div>
 
 <main class="container">
 <section id="tab-dashboard" class="tab-section active">
-  <div class="page-head"><h2>Dashboard</h2><button class="btn btn-primary" id="dashCreate">＋ Buat Invoice Baru</button></div>
-  <div class="stats-grid">
+  <div class="page-head"><h2>Beranda</h2><button class="btn btn-primary" id="dashCreate">＋ Buat Invoice Baru</button></div>
+  <h4 class="grp">📊 Jumlah Invoice</h4><div class="stats-grid">
     <div class="stat-card"><h3>Total Invoice</h3><div class="num" id="statTotal">0</div></div>
     <div class="stat-card paid"><h3>Sudah Lunas</h3><div class="num" id="statPaid">0</div></div>
     <div class="stat-card unpaid"><h3>Belum Lunas</h3><div class="num" id="statUnpaid">0</div></div>
+    </div><h4 class="grp">💰 Nilai Rupiah</h4><div class="stats-grid"><div class="stat-card paid"><h3>Total Rupiah Sudah Dibayar</h3><div class="num money" id="statPaidAmt">Rp0</div></div>
+    <div class="stat-card unpaid"><h3>Total Rupiah Belum Dibayar</h3><div class="num money" id="statUnpaidAmt">Rp0</div></div>
+    <div class="stat-card rev"><h3 id="lblStatMonth">Pendapatan Bulanan</h3><div class="num money" id="statMonth">Rp0</div></div>
+    <div class="stat-card rev"><h3 id="lblStatYear">Pendapatan Tahunan</h3><div class="num money" id="statYear">Rp0</div></div>
+  </div>
+  <div class="card">
+    <div class="page-head"><h3 class="section-title">Laporan Pendapatan</h3><div class="toolbar"><select id="repMonth" class="form-control" style="width:auto"></select><select id="repYear" class="form-control" style="width:auto"></select></div></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Bulan</th><th>Jumlah Invoice</th><th>Total Tagihan</th><th>Pendapatan (Diterima)</th><th>Belum Dibayar</th></tr></thead><tbody id="repRows"></tbody></table></div>
+    <p class="muted">Pendapatan = jumlah yang sudah dibayar (netto setelah PPh bila ada), dikelompokkan berdasarkan tanggal invoice.</p>
   </div>
   <div class="card">
     <div class="page-head"><h3 class="section-title">Invoice Terbaru</h3><select id="dashFilter" class="form-control" style="max-width:190px"><option value="all">Semua status</option><option value="unpaid">Belum dibayar</option><option value="partial">Dibayar sebagian</option><option value="paid">Sudah lunas</option></select></div>
@@ -118,23 +127,25 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
 <section id="tab-list" class="tab-section">
   <div class="page-head"><h2>Daftar Invoice</h2><button class="btn btn-primary" id="listCreate">＋ Buat Invoice</button></div>
   <div class="card">
+    <div class="notice">💡 Centang kotak <b>Lunas</b> di kiri untuk menandai invoice sudah dibayar. Klik <b>Lihat</b> untuk pratinjau, <b>Edit</b> untuk mengubah, <b>Hapus</b> untuk menghapus.</div>
     <div class="search-row">
       <input id="searchInvoice" class="form-control" placeholder="Cari nomor invoice / customer...">
       <select id="listFilter" class="form-control"><option value="all">Semua status</option><option value="unpaid">Belum dibayar</option><option value="partial">Dibayar sebagian</option><option value="paid">Sudah lunas</option></select>
     </div>
-    <div class="table-wrap"><table class="data-table"><thead><tr><th>No. Invoice</th><th>Tanggal</th><th>Customer</th><th>Periode</th><th>Total</th><th>Dibayar</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="listRows"></tbody></table></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th title="Centang = sudah lunas">Lunas ✔</th><th>No. Invoice</th><th>Tanggal</th><th>Customer</th><th>Periode</th><th>Total</th><th>Dibayar</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="listRows"></tbody></table></div>
   </div>
 </section>
 
 <section id="tab-editor" class="tab-section">
   <div class="page-head no-print"><h2 id="editorHeading">Buat Invoice</h2><button class="btn btn-light" id="backList">← Kembali</button></div>
+  <div class="notice no-print">Cara pakai: <b>①</b> isi data di kiri → <b>②</b> hasil invoice langsung tampil di kanan → <b>③</b> klik <b>Simpan Invoice</b> → <b>④</b> klik <b>Cetak / Simpan PDF</b>.</div>
   <div class="editor-layout" id="editorLayout">
     <div class="editor-form-col no-print">
       <div class="card">
-        <h3 class="section-title">Informasi Invoice</h3>
+        <h3 class="section-title"><span class="step">①</span> Data Invoice & Customer</h3>
         <input type="hidden" id="invoiceId">
         <div class="form-row">
-          <div class="form-group"><label>Nomor Invoice</label><input id="invoiceNo" class="form-control" readonly></div>
+          <div class="form-group"><label>Nomor Invoice (bisa diedit)</label><input id="invoiceNo" class="form-control" placeholder="KMT/INV/2027/0001"></div>
           <div class="form-group"><label>Tanggal Invoice</label><input id="invoiceDate" type="date" class="form-control" required></div>
         </div>
         <div class="form-group"><label>Nama Customer *</label><input id="customerName" class="form-control" placeholder="Nama pelanggan / perusahaan" required></div>
@@ -143,26 +154,26 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
           <div class="form-group"><label>Telepon / Email</label><input id="customerContact" class="form-control" placeholder="Kontak customer"></div>
           <div class="form-group"><label>Nomor PO (opsional)</label><input id="poNumber" class="form-control" placeholder="Nomor purchase order"></div>
         </div>
-        <div class="form-row">
+        <details class="sec"><summary>Periode layanan (opsional, tidak tampil di invoice)</summary><div class="form-row">
           <div class="form-group"><label>Periode Mulai</label><input id="periodStart" type="date" class="form-control"></div>
           <div class="form-group"><label>Periode Selesai</label><input id="periodEnd" type="date" class="form-control"></div>
-        </div>
+        </div></details>
         <div class="form-row">
           <div class="form-group"><label>Date (Jatuh Tempo)</label><input id="dueDate" type="date" class="form-control"></div>
-          <div class="form-group"><label>Status Pembayaran</label><select id="paymentStatus" class="form-control"><option value="unpaid">Belum Dibayar</option><option value="partial">Dibayar Sebagian</option><option value="paid">Lunas</option></select></div>
+          <div class="form-group"><label>Status Pembayaran (otomatis)</label><select id="paymentStatus" class="form-control"><option value="unpaid">Belum Dibayar</option><option value="partial">Dibayar Sebagian</option><option value="paid">Lunas</option></select></div>
         </div>
         <hr>
-        <h3 class="section-title">Rincian Tagihan</h3>
+        <h3 class="section-title"><span class="step">②</span> Rincian Tagihan</h3>
         <div class="table-wrap"><table class="items-editor"><thead><tr><th id="edHeadDesc">Description</th><th id="edHeadDay" class="col-day">Day</th><th id="edHeadQty" class="col-qty">Qty</th><th id="edHeadPrice">Harga Satuan</th><th id="edHeadAmount">Jumlah</th><th></th></tr></thead><tbody id="itemRows"></tbody></table></div>
         <div class="form-actions"><button type="button" class="btn btn-light btn-sm" id="addItem">＋ Tambah Baris</button></div>
-        <hr>
-        <div class="form-row">
+        <hr><h3 class="section-title"><span class="step">③</span> Diskon, Pajak & Pembayaran</h3><div class="form-row">
           <div class="form-group"><label>Diskon (Rp)</label><input id="discount" type="number" min="0" value="0" class="form-control"></div>
           <div class="form-group"><label>PPN (%) — ditambahkan ke tagihan</label><input id="taxPercent" type="number" min="0" max="100" step="0.01" value="0" class="form-control"></div>
           <div class="form-group"><label>PPh 23 (%) — dipotong customer</label><input id="pph23Percent" type="number" min="0" max="100" step="0.01" value="0" class="form-control" placeholder="Isi 2 bila dipotong"></div>
         </div>
         <div class="form-group"><label>Jumlah Dibayar (Rp)</label><input id="amountPaid" type="number" min="0" value="0" class="form-control"></div>
-        <div class="form-group"><label>Catatan / Keterangan</label><textarea id="notes" class="form-control" rows="2" placeholder="Catatan tambahan pada invoice"></textarea></div>
+        <h3 class="section-title"><span class="step">④</span> Catatan (opsional)</h3>
+        <div class="form-group"><label>Isi catatan (tampil di bawah Terbilang)</label><textarea id="notes" class="form-control" rows="2" placeholder="Catatan tambahan pada invoice"></textarea></div>
         <div class="form-actions">
           <button class="btn btn-primary" id="saveInvoice">💾 Simpan Invoice</button>
           <button class="btn btn-light" id="resetEditor">Reset Form</button>
@@ -216,9 +227,10 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
 </section>
 
 <section id="tab-settings" class="tab-section">
-  <div class="page-head"><h2>Pengaturan Perusahaan</h2></div>
+  <div class="page-head"><h2>Pengaturan</h2></div>
   <div class="card" style="max-width:760px">
-    <div class="notice">Informasi di bawah ini akan muncul pada invoice yang dicetak. Perubahan berlaku untuk invoice baru dan preview yang sedang dibuka.</div>
+    <div class="notice">Klik judul bagian untuk membuka / menutup. Setelah mengubah, klik tombol <b>Simpan</b> di bagian bawah kartu.</div>
+    <details class="sec" open><summary>🏢 Data Perusahaan</summary>
     <div class="form-group"><label>Nama Perusahaan</label><input id="setCompany" class="form-control"></div>
     <div class="form-group"><label>Alamat Perusahaan</label><textarea id="setAddress" class="form-control" rows="2"></textarea></div>
     <div class="form-row">
@@ -226,8 +238,7 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
       <div class="form-group"><label>Email / Website</label><input id="setEmail" class="form-control"></div>
       <div class="form-group"><label>Website (tampil di header invoice)</label><input id="setWebsite" class="form-control" placeholder="www.khaitrans.com"></div>
     </div>
-    <hr>
-    <h3 class="section-title">Rekening 1</h3>
+    </details><details class="sec"><summary>🏦 Rekening Bank</summary><h3 class="section-title">Rekening 1</h3>
     <div class="form-row-3">
       <div class="form-group"><label>Nama Bank</label><input id="setBank1Name" class="form-control"></div>
       <div class="form-group"><label>Atas Nama</label><input id="setBank1Acc" class="form-control"></div>
@@ -241,19 +252,18 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
       <div class="form-group"><label>Nomor Rekening</label><input id="setBank2No" class="form-control"></div>
     </div>
     <div class="form-row-3"><div class="form-group"><label>Swift Code</label><input id="setBank2Swift" class="form-control"></div><div class="form-group"><label>Currency</label><input id="setBank2Cur" class="form-control"></div><div class="form-group"><label>Path Logo Bank 2</label><input id="setBank2Logo" class="form-control"></div></div>
-    <hr>
-    <div class="form-row">
+    </details><details class="sec"><summary>✍ Tanda Tangan</summary><div class="form-row">
       <div class="form-group"><label>Kota untuk Tanda Tangan</label><input id="setCity" class="form-control" placeholder="Jakarta"></div>
       <div class="form-group"><label>Nama Penandatangan</label><input id="setSigner" class="form-control"></div>
     </div>
     <div class="form-group"><label>Jabatan</label><input id="setSignerTitle" class="form-control" placeholder="Direktur"></div>
-    <div class="form-group"><label>Tanda Tangan (JPG / PNG / PDF, opsional)</label><input type="file" id="signFile" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="form-control"><div style="margin-top:8px;display:flex;gap:10px;align-items:center"><img id="signThumb" alt="" style="max-height:60px;max-width:150px;display:none;border:1px dashed #cbd5e1;padding:3px"><button type="button" class="btn btn-light btn-sm" id="signClear">Hapus Tanda Tangan</button></div><div class="muted">Dikosongkan juga boleh (untuk tanda tangan basah). Untuk PDF, halaman pertama yang dipakai. Tersimpan otomatis setelah dipilih.</div></div>
-    <div class="form-actions"><button class="btn btn-primary" id="saveSettings">Simpan Pengaturan</button></div>
+    <div class="form-group"><label>Tanda Tangan (JPG / PNG / PDF, opsional)</label><input type="file" id="signFile" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="form-control"><div style="margin-top:8px;display:flex;gap:10px;align-items:center"><img id="signThumb" alt="" style="max-height:60px;max-width:150px;display:none;border:1px dashed #cbd5e1;padding:3px"><button type="button" class="btn btn-light btn-sm" id="signClear">Hapus Tanda Tangan</button></div><div class="form-group" style="margin-top:8px;max-width:240px"><label>Tinggi tanda tangan di invoice (px)</label><input type="number" id="setSignHeight" min="30" max="160" class="form-control"></div><div class="muted">Dikosongkan juga boleh (untuk tanda tangan basah). Untuk PDF, halaman pertama yang dipakai. Tersimpan otomatis setelah dipilih.</div></div>
+    </details><div class="form-actions"><button class="btn btn-primary" id="saveSettings">Simpan Pengaturan</button></div>
   </div>
   <div class="card" style="max-width:900px">
     <h3 class="section-title">Tampilan & Format Invoice</h3>
     <p class="muted">Atur judul, kolom, ringkasan pembayaran, logo, banner, dan bahasa terbilang. Berlaku untuk invoice berikutnya dan preview yang dibuka.</p>
-    <h4>Judul "Ditagih kepada" (bisa diedit)</h4>
+    <details class="sec" open><summary>🏷 Judul & Label di Invoice</summary><h4>Judul "Ditagih kepada" (bisa diedit)</h4>
     <div class="form-row-3">
       <div class="form-group"><label>Judul Blok</label><input id="lblBillTo" class="form-control"></div>
       <div class="form-group"><label>Judul Nama Customer</label><input id="lblCustName" class="form-control"></div>
@@ -269,13 +279,13 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
       <div class="form-group"><label>Judul No PO</label><input id="lblInfoPO" class="form-control"></div>
       <div class="form-group"><label><input type="checkbox" id="showInfoPO" checked> Tampilkan No PO</label></div>
     </div>
-    <h4>Blok yang bisa disembunyikan</h4>
+    </details><details class="sec"><summary>👁 Sembunyikan Alamat / Catatan</summary><h4>Blok yang bisa disembunyikan</h4>
     <div class="form-row-3">
       <div class="form-group"><label><input type="checkbox" id="showCustAddress" checked> Tampilkan Alamat Customer</label></div>
       <div class="form-group"><label><input type="checkbox" id="showNotes" checked> Tampilkan Catatan</label></div>
       <div class="form-group"><label>Judul Catatan</label><input id="lblNotes" class="form-control"></div>
     </div>
-    <h4>Footer invoice</h4>
+    </details><details class="sec"><summary>📄 Footer Invoice</summary>
     <div class="form-row">
       <div class="form-group"><label>Path Gambar Thank You</label><input id="setThankImg" class="form-control"></div>
       <div class="form-group"><label>Judul Kontak</label><input id="setContactTitle" class="form-control"></div>
@@ -284,7 +294,7 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
       <div class="form-group"><label>Kontak Telepon</label><input id="setContactPhone" class="form-control"></div>
       <div class="form-group"><label>Kontak Email / Web</label><input id="setContactEmail" class="form-control"></div>
     </div>
-    <h4>Nama kolom (bisa diedit)</h4>
+    </details><details class="sec"><summary>📋 Kolom Tabel & Ringkasan Total</summary><h4>Nama kolom (bisa diedit)</h4>
     <div class="form-row-3">
       <div class="form-group"><label>Judul No</label><input id="headNo" class="form-control"></div>
       <div class="form-group"><label>Judul Description</label><input id="headDesc" class="form-control"></div>
@@ -310,7 +320,7 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
       <div class="form-group"><label><input type="checkbox" id="showPaid" checked> Sudah Dibayar</label></div>
       <div class="form-group"><label><input type="checkbox" id="showRemaining" checked> Sisa Tagihan</label></div>
     </div>
-    <div class="form-row">
+    </details><details class="sec"><summary>🖼 Gambar (Logo, Banner) & Bahasa Terbilang</summary><div class="form-row">
       <div class="form-group"><label>Bahasa Terbilang</label><select id="wordsLanguage" class="form-control"><option value="id">Bahasa Indonesia (Rupiah)</option><option value="en">English (Indonesian Rupiah)</option></select></div>
       <div class="form-group"><label>Path Logo Perusahaan</label><input id="logoPath" class="form-control" value="images/logointi.png"></div>
     </div>
@@ -319,7 +329,7 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:17px 0}
       <div class="form-group"><label>Path Banner Bawah</label><input id="bannerBottomPath" class="form-control" value="images/bannerbawah.png"></div>
     </div>
     <p class="muted">Letakkan file logo/banner di folder images pada repository GitHub. Nama file harus sesuai dengan path di atas.</p>
-    <div class="form-actions"><button class="btn btn-primary" id="saveInvoiceDisplay">Simpan Tampilan Invoice</button></div>
+    </details><div class="form-actions"><button class="btn btn-primary" id="saveInvoiceDisplay">Simpan Tampilan Invoice</button></div>
   </div>
   <div class="card" style="max-width:760px">
     <h3 class="section-title">Backup & Restore Data</h3>
@@ -349,7 +359,7 @@ const defaultSettings={company:'PT. KHAI MAHENIA TRANS',address:'',phone:'',emai
   city:'Jakarta',signer:'PT. KHAI MAHENIA TRANS',signerTitle:'Hormat kami',
   headers:{no:'No',desc:'Description',day:'Day',qty:'Qty',price:'Harga Satuan',amount:'Jumlah'},
   labels:{billTo:'Ditagih kepada',custName:'Nama',custAddress:'Alamat',custContact:'Telepon / Email',custPO:'Nomor PO',infoTitle:'Informasi Tagihan',infoNo:'No Invoice',infoDate:'Date',infoPO:'No PO',notes:'Catatan'},
-  signature:'',showInfoPO:true,showCustAddress:true,showNotes:true,website:'www.khaitrans.com',thankImg:'images/thankyou.png',thank1:'Thankyou for Choosing PT. Khai Mahenia Trans',thank2:'We Look Forward to Serving you again.',contactTitle:'Our Contact Info',contactPhone:'+62 812-8786-1770 | +62 817-6094-007',contactEmail:'khairentcar@gmail.com | www.khaitrans.com',columns:{day:true,qty:true},summary:{subtotal:true,discount:true,dpp:true,tax:true,total:true,pph:true,net:true,paid:true,remaining:true},
+  signature:'',signHeight:90,showInfoPO:true,showCustAddress:true,showNotes:true,website:'www.khaitrans.com',thankImg:'images/thankyou.png',thank1:'Thankyou for Choosing PT. Khai Mahenia Trans',thank2:'We Look Forward to Serving you again.',contactTitle:'Our Contact Info',contactPhone:'+62 812-8786-1770 | +62 817-6094-007',contactEmail:'khairentcar@gmail.com | www.khaitrans.com',columns:{day:true,qty:true},summary:{subtotal:true,discount:true,dpp:true,tax:true,total:true,pph:true,net:true,paid:true,remaining:true},
   wordsLanguage:'id',logoCompany:'images/logointi.png',bannerTop:'images/banneratas.png',bannerBottom:'images/bannerbawah.png'};
 function mergeSettings(s){
   s=s||{};
@@ -536,7 +546,7 @@ function getFormData(){
   const paid=Math.min(calc.net,Math.max(0,Number($('amountPaid').value)||0));
   return {
     id:$('invoiceId').value||String(Date.now()),
-    invoiceNo:$('invoiceNo').value,
+    invoiceNo:$('invoiceNo').value.trim(),
     invoiceDate:$('invoiceDate').value,
     customerName:$('customerName').value.trim(),
     customerAddress:$('customerAddress').value.trim(),
@@ -567,7 +577,7 @@ function updatePreview(){
   $('pvWords').textContent=getWords(d.total);
   $('pvBank').innerHTML=s.banks.filter(b=>b.name||b.accountNo).map(b=>`<div class="bank-item"><div class="bank-name">${b.logo?`<img class="bank-logo" src="${escapeHtml(b.logo)}" alt="" onerror="this.style.display='none'">`:''}<strong>${escapeHtml(b.name)}</strong></div><table class="bank-table">${metaRows([['Account Number',b.accountNo],['Account Name',b.accountName],['Swift Code',b.swift],['Currency',b.currency]].filter(r=>r[1]))}</table></div>`).join('')||'Informasi rekening belum diatur.';
   $('pvNotesTitle').textContent=L.notes;$('pvNotes').textContent=d.notes;$('pvNotesBox').style.display=(s.showNotes!==false&&d.notes)?'':'none';$('pvCityDate').textContent=(s.city||'')+(d.invoiceDate?', '+dateFmt(d.invoiceDate):'');
-  {const g=$('pvSignature');if(s.signature){g.src=s.signature;g.style.display=''}else{g.removeAttribute('src');g.style.display='none'}}$('pvSigner').textContent=s.signer||s.company;$('pvSignerTitle').textContent=s.signerTitle||'Hormat kami';$('pvThank1').textContent=s.thank1;$('pvThank2').textContent=s.thank2;$('pvContactTitle').textContent=s.contactTitle;$('pvContactPhone').textContent=s.contactPhone;$('pvContactEmail').textContent=s.contactEmail;
+  {const g=$('pvSignature'),sh=Math.min(160,Math.max(30,Number(s.signHeight)||90));g.style.maxHeight=sh+'px';g.parentElement.style.height=(sh+4)+'px';if(s.signature){g.src=s.signature;g.style.display=''}else{g.removeAttribute('src');g.style.display='none'}}$('pvSigner').textContent=s.signer||s.company;$('pvSignerTitle').textContent=s.signerTitle||'Hormat kami';$('pvThank1').textContent=s.thank1;$('pvThank2').textContent=s.thank2;$('pvContactTitle').textContent=s.contactTitle;$('pvContactPhone').textContent=s.contactPhone;$('pvContactEmail').textContent=s.contactEmail;
   fitPreview();
 }
 ['invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','pph23Percent','amountPaid','notes','paymentStatus'].forEach(id=>$(id).addEventListener('input',updatePreview));
@@ -576,6 +586,7 @@ $('saveInvoice').addEventListener('click',saveInvoice);
 function saveInvoice(){
   const d=getFormData();
   if(!d.customerName){notify('Nama customer wajib diisi.');$('customerName').focus();return}
+  if(!d.invoiceNo){notify('Nomor invoice wajib diisi.');$('invoiceNo').focus();return}
   if(!d.invoiceDate){notify('Tanggal invoice wajib diisi.');return}
   if(!d.items.length||d.total<=0){notify('Tambahkan minimal satu rincian tagihan dengan jumlah lebih dari nol.');return}
   if(invoices.some(x=>x.invoiceNo===d.invoiceNo&&x.id!==d.id)){notify('Nomor invoice sudah digunakan. Silakan buat nomor baru.');return}
@@ -604,7 +615,7 @@ function viewInvoice(id){editInvoice(id);setViewOnly(true);$('editorHeading').te
 function renderDashboard(){
   $('statTotal').textContent=invoices.length;
   $('statPaid').textContent=invoices.filter(x=>x.status==='paid').length;
-  $('statUnpaid').textContent=invoices.filter(x=>x.status!=='paid').length;
+  $('statUnpaid').textContent=invoices.filter(x=>x.status!=='paid').length;renderReport();
   const filter=$('dashFilter').value;
   const rows=invoices.filter(x=>filter==='all'||x.status===filter).slice(0,8);
   $('dashRows').innerHTML=rows.length?rows.map(d=>`<tr><td>${escapeHtml(d.invoiceNo)}</td><td>${dateFmt(d.invoiceDate)}</td><td>${escapeHtml(d.customerName)}</td><td>${rupiah(d.total)}</td><td>${statusBadge(d.status)}</td><td>${actionButtons(d)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Belum ada invoice.</td></tr>';
@@ -612,13 +623,13 @@ function renderDashboard(){
 function renderList(){
   const q=$('searchInvoice').value.toLowerCase().trim(),filter=$('listFilter').value;
   const rows=invoices.filter(d=>(filter==='all'||d.status===filter)&&(!q||`${d.invoiceNo} ${d.customerName}`.toLowerCase().includes(q)));
-  $('listRows').innerHTML=rows.length?rows.map(d=>`<tr><td>${escapeHtml(d.invoiceNo)}</td><td>${dateFmt(d.invoiceDate)}</td><td>${escapeHtml(d.customerName)}</td><td>${dateFmt(d.periodStart)} - ${dateFmt(d.periodEnd)}</td><td>${rupiah(d.total)}</td><td>${rupiah(d.amountPaid)}</td><td>${statusBadge(d.status)}</td><td>${actionButtons(d)}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Invoice tidak ditemukan.</td></tr>';
+  $('listRows').innerHTML=rows.length?rows.map(d=>`<tr><td><input type="checkbox" aria-label="Lunas" ${d.status==='paid'?'checked':''} onchange="togglePaid('${d.id}',this.checked)"></td><td>${escapeHtml(d.invoiceNo)}</td><td>${dateFmt(d.invoiceDate)}</td><td>${escapeHtml(d.customerName)}</td><td>${dateFmt(d.periodStart)} - ${dateFmt(d.periodEnd)}</td><td>${rupiah(d.total)}</td><td>${rupiah(d.amountPaid)}</td><td>${statusBadge(d.status)}</td><td>${actionButtons(d)}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">Invoice tidak ditemukan.</td></tr>';
 }
 const labelIds={billTo:'lblBillTo',custName:'lblCustName',custAddress:'lblCustAddress',custContact:'lblCustContact',custPO:'lblCustPO',infoTitle:'lblInfoTitle',infoNo:'lblInfoNo',infoDate:'lblInfoDate',infoPO:'lblInfoPO',notes:'lblNotes'};
 function fillSettings(){
   $('setCompany').value=settings.company;$('setAddress').value=settings.address;$('setPhone').value=settings.phone;$('setEmail').value=settings.email;
   settings.banks.forEach((b,i)=>{const n=i+1;$('setBank'+n+'Name').value=b.name;$('setBank'+n+'Acc').value=b.accountName;$('setBank'+n+'No').value=b.accountNo;$('setBank'+n+'Logo').value=b.logo;$('setBank'+n+'Swift').value=b.swift;$('setBank'+n+'Cur').value=b.currency});
-  $('setCity').value=settings.city;$('setWebsite').value=settings.website||'';updateSignThumb();$('setSigner').value=settings.signer;$('setSignerTitle').value=settings.signerTitle;
+  $('setCity').value=settings.city;$('setWebsite').value=settings.website||'';updateSignThumb();$('setSignHeight').value=settings.signHeight||90;$('setSigner').value=settings.signer;$('setSignerTitle').value=settings.signerTitle;
   const h=settings.headers,c=settings.columns,sm=settings.summary;
   Object.keys(h).forEach(k=>{const el=$('head'+k[0].toUpperCase()+k.slice(1));if(el)el.value=h[k]});
   Object.keys(labelIds).forEach(k=>$(labelIds[k]).value=settings.labels[k]);
@@ -681,6 +692,38 @@ $('signFile').addEventListener('change',async e=>{
   }catch(err){notify('Gagal memuat tanda tangan: '+err.message)}finally{e.target.value=''}
 });
 $('signClear').addEventListener('click',()=>{settings.signature='';saveSettingsData();updateSignThumb();updatePreview()});
+const monthNames=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const payable=d=>Number(d.net??d.total)||0;
+const paidAmt=d=>Math.min(payable(d),Number(d.amountPaid)||0);
+const unpaidAmt=d=>Math.max(0,payable(d)-paidAmt(d));
+const sumBy=(list,fn)=>list.reduce((s,d)=>s+fn(d),0);
+function renderReport(){
+  const ms=$('repMonth'),ys=$('repYear'),cy=new Date().getFullYear();
+  if(!ms.options.length){ms.innerHTML=monthNames.map((n,i)=>`<option value="${i}">${n}</option>`).join('');ms.value=new Date().getMonth()}
+  const years=[...new Set([cy,...invoices.map(d=>parseInt((d.invoiceDate||'').slice(0,4),10)).filter(Boolean)])].sort((a,b)=>b-a);
+  const prev=ys.value||String(cy);
+  ys.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  ys.value=years.includes(+prev)?prev:String(cy);
+  const y=+ys.value,m=+ms.value;
+  const inYear=invoices.filter(d=>parseInt((d.invoiceDate||'').slice(0,4),10)===y);
+  const rows=monthNames.map((n,i)=>{const l=inYear.filter(d=>parseInt(d.invoiceDate.slice(5,7),10)-1===i);return {n,count:l.length,bill:sumBy(l,payable),recv:sumBy(l,paidAmt),unp:sumBy(l,unpaidAmt)}});
+  const tot=rows.reduce((a,r)=>({count:a.count+r.count,bill:a.bill+r.bill,recv:a.recv+r.recv,unp:a.unp+r.unp}),{count:0,bill:0,recv:0,unp:0});
+  const tr=(r,c)=>`<tr${c?' class="total-row"':''}><td>${r.n}</td><td>${r.count}</td><td>${rupiah(r.bill)}</td><td>${rupiah(r.recv)}</td><td>${rupiah(r.unp)}</td></tr>`;
+  $('repRows').innerHTML=rows.map(r=>tr(r)).join('')+tr({n:'Total '+y,...tot},true);
+  $('statPaidAmt').textContent=rupiah(sumBy(invoices,paidAmt));
+  $('statUnpaidAmt').textContent=rupiah(sumBy(invoices,unpaidAmt));
+  $('lblStatMonth').textContent=`Pendapatan ${monthNames[m]} ${y}`;$('statMonth').textContent=rupiah(rows[m].recv);
+  $('lblStatYear').textContent=`Pendapatan Tahun ${y}`;$('statYear').textContent=rupiah(tot.recv);
+}
+$('repMonth').addEventListener('change',renderReport);$('repYear').addEventListener('change',renderReport);
+function togglePaid(id,checked){
+  const d=invoices.find(x=>x.id===id);if(!d)return;
+  if(!checked&&!confirm(`Batalkan status lunas untuk ${d.invoiceNo}? Jumlah dibayar akan dikembalikan ke Rp0.`)){renderList();return}
+  const net=payable(d);
+  d.amountPaid=checked?net:0;d.status=checked?'paid':'unpaid';d.remaining=checked?0:net;d.updatedAt=new Date().toISOString();
+  saveAll();renderDashboard();renderList();
+}
+$('setSignHeight').addEventListener('input',e=>{settings.signHeight=Math.min(160,Math.max(30,Number(e.target.value)||90));saveSettingsData();updatePreview()});
 function init(){
   renderDashboard();renderList();fillSettings();applyInvoiceDisplay();
   $('invoiceNo').value=nextInvoiceNo();$('invoiceDate').value=today();addItemRow();updatePreview();
