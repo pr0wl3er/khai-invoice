@@ -54,7 +54,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13px;min-width:72
 .form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 /* Preview A4 portrait, narrow margin (1,27 cm), otomatis diskalakan di HP */
 .preview-wrap{width:100%;overflow:hidden}
-.invoice-paper{background:#fff;width:210mm;min-height:297mm;margin:0;padding:12.7mm;box-shadow:0 4px 18px #0002;color:#111;font-size:11px;line-height:1.5;transform-origin:top left}
+.invoice-paper{background:#fff;width:210mm;min-height:297mm;margin:0;padding:var(--pm,12.7mm);box-shadow:0 4px 18px #0002;color:#111;font-size:11px;line-height:1.5;transform-origin:top left}
 .invoice-banner{display:block;width:100%;max-height:115px;object-fit:contain;margin:0 auto 12px}
 .invoice-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid var(--primary);padding-bottom:12px}
 .company-block{display:flex;align-items:center;gap:12px}
@@ -142,7 +142,9 @@ details.sec{border:1px solid var(--border);border-radius:9px;margin-bottom:10px;
  body{background:#fff!important;padding:0!important}.navbar,.demo-banner,.no-print,.editor-form-col{display:none!important}
  .container{max-width:none;margin:0;padding:0}.tab-section{display:none!important}#tab-editor{display:block!important}
  .editor-layout{display:block!important}.preview-wrap{height:auto!important;overflow:visible!important}
- .invoice-paper{transform:none!important;margin:0!important;box-shadow:none;padding:0;width:100%!important;min-height:0;max-height:270mm;overflow:hidden;break-inside:avoid}
+ .invoice-paper{transform:none!important;margin:0!important;box-shadow:none;padding:0;width:100%!important;min-height:0;max-height:calc(297mm - 2*var(--pm,12.7mm) - 1.5mm);overflow:hidden;break-inside:avoid}
+ body.no-fit .invoice-paper{max-height:none!important;overflow:visible!important}
+ .inv-items-table tr,.inv-bottom-grid,.invoice-footer,.terbilang-box,.notes-box,.invoice-summary tr,.bank-item,.signature-box{break-inside:avoid;page-break-inside:avoid}
 }
 </style>
 </head>
@@ -397,6 +399,12 @@ details.sec{border:1px solid var(--border);border-radius:9px;margin-bottom:10px;
       
     </div>
     <p class="muted">Letakkan file logo/banner di folder images pada repository GitHub. Nama file harus sesuai dengan path di atas.</p>
+    </details><details class="sec"><summary>🖨 Cetak / PDF (A4)</summary>
+    <div class="form-row">
+      <div class="form-group"><label>Margin cetak (mm) — narrow = 12,7</label><input type="number" id="setPageMargin" min="5" max="20" step="0.1" class="form-control"></div>
+      <div class="form-group"><label><input type="checkbox" id="setAutoFit" checked> Perkecil otomatis agar muat 1 halaman</label></div>
+    </div>
+    <p class="muted">Kertas selalu A4 portrait. Di dialog cetak browser, pilih skala <b>100% / Default</b> dan margin <b>Default</b> (bukan "None").</p>
     </details><div class="form-actions"><button class="btn btn-primary" id="saveInvoiceDisplay">Simpan Tampilan Invoice</button></div>
   </div>
   <div class="card" style="max-width:760px">
@@ -433,7 +441,7 @@ const defaultSettings={company:'PT. KHAI MAHENIA TRANS',address:'',phone:'',emai
   city:'Jakarta',signer:'PT. KHAI MAHENIA TRANS',signerTitle:'',
   headers:{no:'No',desc:'Description',day:'Day',qty:'Qty',price:'Harga Satuan',amount:'Jumlah'},
   labels:{billTo:'Ditagih kepada',custName:'Nama',custAddress:'Alamat',custContact:'Telepon / Email',custPO:'Nomor PO',infoTitle:'Informasi Tagihan',infoNo:'No Invoice',infoDate:'Date',infoPO:'No PO',notes:'Catatan',dp:'Down Payment (DP)'},
-  signature:'',signHeight:90,showInfoPO:true,showCustAddress:true,showNotes:true,website:'www.khaitrans.com',thankImg:'images/thankyou.png',thank1:'Thankyou for Choosing PT. Khai Mahenia Trans',thank2:'We Look Forward to Serving you again.',contactTitle:'Our Contact Info',contactPhone:'+62 812-8786-1770 | +62 817-6094-007',contactEmail:'khairentcar@gmail.com | www.khaitrans.com',columns:{day:true,qty:true},summary:{subtotal:true,dp:true,discount:true,dpp:true,tax:true,total:true,pph:true,net:true,paid:true,remaining:true},
+  signature:'',signHeight:90,pageMargin:12.7,autoFit:true,showInfoPO:true,showCustAddress:true,showNotes:true,website:'www.khaitrans.com',thankImg:'images/thankyou.png',thank1:'Thankyou for Choosing PT. Khai Mahenia Trans',thank2:'We Look Forward to Serving you again.',contactTitle:'Our Contact Info',contactPhone:'+62 812-8786-1770 | +62 817-6094-007',contactEmail:'khairentcar@gmail.com | www.khaitrans.com',columns:{day:true,qty:true},summary:{subtotal:true,dp:true,discount:true,dpp:true,tax:true,total:true,pph:true,net:true,paid:true,remaining:true},
   wordsLanguage:'id',logoCompany:'images/logointi.png',bannerTop:'images/banneratas.png'};
 function mergeSettings(s){
   s=s||{};
@@ -457,11 +465,17 @@ function saveSettingsData(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(set
 function notify(message){alert(message)}
 function setViewOnly(v){$('editorLayout').classList.toggle('view-only',v)}
 /* Skala preview A4 agar pas di layar HP (portrait) */
-let _a4px=0;
+let _a4px=0,_pm=12.7;
+function applyPageMargin(){
+  const m=Math.min(20,Math.max(5,Number(settings.pageMargin)||12.7));
+  if(m!==_pm||!document.getElementById('pageStyle')){_pm=m;_a4px=0;document.documentElement.style.setProperty('--pm',m+'mm');let s=document.getElementById('pageStyle');if(!s){s=document.createElement('style');s.id='pageStyle';document.head.appendChild(s)}s.textContent='@page{size:A4 portrait;margin:'+m+'mm}'}
+  document.body.classList.toggle('no-fit',settings.autoFit===false);
+}
 function fitOnePage(){
   const inner=$('paperInner');if(!inner)return;
-  if(!_a4px){const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;height:271.6mm;width:1px';document.body.appendChild(m);_a4px=m.offsetHeight;m.remove()}
+  if(!_a4px){const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;height:'+(297-2*_pm)+'mm;width:1px';document.body.appendChild(m);_a4px=m.offsetHeight;m.remove()}
   inner.style.zoom=1;
+  if(settings.autoFit===false){const n0=$('fitNote');if(n0)n0.textContent='';return}
   const h=inner.offsetHeight;if(!h)return;
   const lim=_a4px*0.985,z=h>lim?Math.floor(lim/h*100)/100:1;
   inner.style.zoom=z;
@@ -479,6 +493,8 @@ function fitPreview(){
   wrap.style.height=(p.offsetHeight*s)+'px';
 }
 window.addEventListener('resize',fitPreview);
+window.addEventListener('beforeprint',()=>{applyPageMargin();fitOnePage()});
+window.addEventListener('afterprint',()=>fitPreview());
 function switchTab(tab){
   currentTab=tab;
   document.querySelectorAll('.tab-section').forEach(el=>el.classList.toggle('active',el.id==='tab-'+tab));
@@ -640,6 +656,7 @@ function getFormData(){
 }
 function metaRows(rows){return rows.map(r=>`<tr><td>${escapeHtml(r[0])}</td><td>: ${escapeHtml(r[1])}</td></tr>`).join('')}
 function updatePreview(){
+  applyPageMargin();
   const d=getFormData(),s=settings,L=s.labels;
   $('pvCompany').textContent=s.company;$('pvCompanyInfo').innerHTML=[s.address,s.phone,s.email].filter(Boolean).map(escapeHtml).join('<br>')||'Alamat dan kontak perusahaan';
   $('pvWeb').textContent=s.website?'web: '+s.website:'';
@@ -712,7 +729,7 @@ function fillSettings(){
   $('showInfoPO').checked=settings.showInfoPO!==false;$('showCustAddress').checked=settings.showCustAddress!==false;$('showNotes').checked=settings.showNotes!==false;$('setThankImg').value=settings.thankImg;$('setThank1').value=settings.thank1;$('setThank2').value=settings.thank2;$('setContactTitle').value=settings.contactTitle;$('setContactPhone').value=settings.contactPhone;$('setContactEmail').value=settings.contactEmail;
   $('showDay').checked=c.day!==false;$('showQty').checked=c.qty!==false;
   Object.keys(sm).forEach(k=>{const el=$('show'+k[0].toUpperCase()+k.slice(1));if(el)el.checked=sm[k]!==false});
-  $('wordsLanguage').value=settings.wordsLanguage||'id';$('logoPath').value=settings.logoCompany||'images/logointi.png';$('bannerTopPath').value=settings.bannerTop||'images/banneratas.png';
+  $('wordsLanguage').value=settings.wordsLanguage||'id';$('setPageMargin').value=settings.pageMargin||12.7;$('setAutoFit').checked=settings.autoFit!==false;$('logoPath').value=settings.logoCompany||'images/logointi.png';$('bannerTopPath').value=settings.bannerTop||'images/banneratas.png';
 }
 $('saveSettings').addEventListener('click',()=>{
   const banks=[1,2].map(n=>({name:$('setBank'+n+'Name').value.trim(),accountName:$('setBank'+n+'Acc').value.trim(),accountNo:$('setBank'+n+'No').value.trim(),logo:$('setBank'+n+'Logo').value.trim(),swift:$('setBank'+n+'Swift').value.trim(),currency:$('setBank'+n+'Cur').value.trim()}));
@@ -723,7 +740,7 @@ $('saveInvoiceDisplay').addEventListener('click',()=>{
   const headers={};['no','desc','day','qty','price','amount'].forEach(k=>headers[k]=$('head'+k[0].toUpperCase()+k.slice(1)).value.trim()||defaultSettings.headers[k]);
   const summary={};['subtotal','dp','discount','dpp','tax','total','pph','net','paid','remaining'].forEach(k=>summary[k]=$('show'+k[0].toUpperCase()+k.slice(1)).checked);
   const labels={};Object.keys(labelIds).forEach(k=>labels[k]=$(labelIds[k]).value.trim()||defaultSettings.labels[k]);
-  settings={...settings,headers,labels,showInfoPO:$('showInfoPO').checked,showCustAddress:$('showCustAddress').checked,showNotes:$('showNotes').checked,thankImg:$('setThankImg').value.trim()||'images/thankyou.png',thank1:$('setThank1').value.trim(),thank2:$('setThank2').value.trim(),contactTitle:$('setContactTitle').value.trim(),contactPhone:$('setContactPhone').value.trim(),contactEmail:$('setContactEmail').value.trim(),columns:{day:$('showDay').checked,qty:$('showQty').checked},summary,wordsLanguage:$('wordsLanguage').value,logoCompany:$('logoPath').value.trim()||'images/logointi.png',bannerTop:$('bannerTopPath').value.trim()||'images/banneratas.png'};
+  settings={...settings,headers,labels,showInfoPO:$('showInfoPO').checked,showCustAddress:$('showCustAddress').checked,showNotes:$('showNotes').checked,thankImg:$('setThankImg').value.trim()||'images/thankyou.png',thank1:$('setThank1').value.trim(),thank2:$('setThank2').value.trim(),contactTitle:$('setContactTitle').value.trim(),contactPhone:$('setContactPhone').value.trim(),contactEmail:$('setContactEmail').value.trim(),columns:{day:$('showDay').checked,qty:$('showQty').checked},summary,pageMargin:Math.min(20,Math.max(5,Number($('setPageMargin').value)||12.7)),autoFit:$('setAutoFit').checked,wordsLanguage:$('wordsLanguage').value,logoCompany:$('logoPath').value.trim()||'images/logointi.png',bannerTop:$('bannerTopPath').value.trim()||'images/banneratas.png'};
   saveSettingsData();updatePreview();notify('Pengaturan tampilan invoice berhasil disimpan.');
 });
 $('printInvoice').addEventListener('click',()=>{updatePreview();window.print()});
