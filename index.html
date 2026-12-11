@@ -152,8 +152,52 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
  .editor-layout{display:block!important}.preview-wrap{height:auto!important;overflow:visible!important}
  .invoice-paper{transform:none!important;margin:0!important;box-shadow:none;padding:0;width:100%!important;min-height:0;max-height:calc(297mm - 2*var(--pm,12.7mm) - 1.5mm);overflow:hidden;break-inside:avoid}
  body.no-fit .invoice-paper{max-height:none!important;overflow:visible!important}
+ body.print-receipt #tab-editor{display:none!important}body.print-receipt #tab-receipt{display:block!important}
+ body .receipt-paper{transform:none!important;margin:0!important;box-shadow:none!important;padding:0!important;width:100%!important;min-height:0!important;max-height:calc(297mm - 2*var(--pm,12.7mm) - 1.5mm);overflow:hidden;break-inside:avoid}
+ body.no-fit .receipt-paper{max-height:none!important;overflow:visible!important}
+ .rc-table tr,.rc-bottom,.rc-terb{break-inside:avoid;page-break-inside:avoid}
  .inv-items-table tr,.inv-bottom-grid,.invoice-footer,.terbilang-box,.notes-box,.invoice-summary tr,.bank-item,.signature-box{break-inside:avoid;page-break-inside:avoid}
 }
+/* ===== Receipt ===== */
+.receipt-paper{background:#fff;width:210mm;min-height:297mm;margin:0;padding:var(--pm,12.7mm);box-shadow:0 4px 18px #0002;color:#111;font-size:11px;line-height:1.45;transform-origin:top left}
+.receipt-paper,.receipt-paper *{font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.rc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-top:6px}
+.rc-title{font-size:26px;font-weight:700;line-height:1.1;margin:6px 0 10px}.rc-title .a{color:#1a4f9f}.rc-title .b{color:#2f7bd9}
+.rc-company{font-size:15px;font-weight:700;color:#111;margin-bottom:5px}
+.rc-cinfo{font-size:9.5px;line-height:1.7;color:#222}
+.rc-logo{width:112px;height:112px;object-fit:contain;flex:none}
+.rc-dbl{border-top:2px solid #1f4e9c;border-bottom:1px solid #1f4e9c;height:4px;margin:8px 0 18px}
+.rc-meta{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:16px}
+.rc-bill{display:grid;grid-template-columns:96px 1fr;gap:4px;font-size:10px}
+.rc-lbl{font-weight:700}
+.rc-cust{font-weight:700}.rc-addr{color:#2f6fd0;white-space:pre-line;font-size:9.5px;line-height:1.5;margin-top:3px}
+.rc-info{display:grid;grid-template-columns:100px 1fr;row-gap:12px;font-size:10px;align-content:start}
+.rc-info .v{text-align:right}.rc-info .l{font-weight:700}
+.rc-table{width:100%;border-collapse:collapse;border:1px solid #2b5aa8;font-size:10px;table-layout:fixed}
+.rc-table th{font-weight:700;text-align:center;padding:4px 6px;border-bottom:1px solid #2b5aa8;border-left:1px solid #2b5aa8}
+.rc-table th:first-child{text-align:left;border-left:0}
+.rc-table td{padding:3px 6px;height:18px;border-left:1px solid #2b5aa8;vertical-align:top}
+.rc-table td:first-child{border-left:0;word-break:break-word}
+.rc-table tbody tr:nth-child(odd){background:#e9f1fb}
+.rc-table .n{text-align:right}.rc-table .c{text-align:center}
+.rc-table col.q{width:62px}.rc-table col.p{width:112px}.rc-table col.m{width:112px}
+.rc-sum{width:48%;margin-left:auto;border-collapse:collapse;font-size:10px;margin-top:5px}
+.rc-sum td{padding:2px 6px;font-weight:700}.rc-sum td.s{width:14px;padding:2px 0;text-align:center}.rc-sum td.v{text-align:right;white-space:nowrap}
+.rc-sum tr.minor td{font-weight:400}
+.rc-sum tr.tot td{padding-top:4px}
+.rc-lines{border-top:1px solid #1f4e9c;border-bottom:2px solid #1f4e9c;height:4px;margin:4px 0 18px}
+.rc-terb{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:0;margin-bottom:18px;font-size:10px}
+.rc-terb .box{background:#f1f1f1;padding:4px 7px;font-family:'Courier New',Courier,monospace;font-style:italic;font-size:10px}
+.rc-terb .box,.rc-terb .box *{font-family:'Courier New',Courier,monospace}
+.rc-bottom{display:grid;grid-template-columns:1fr 210px;gap:20px;font-size:10px}
+.rc-pay{display:grid;grid-template-columns:96px 1fr;row-gap:3px;align-content:start}
+.rc-pay .l{font-weight:700}
+.rc-thanks{margin-top:14px;line-height:1.6;font-size:9.5px;grid-column:1/-1}
+.rc-sign{text-align:center;display:flex;flex-direction:column;align-items:center}
+.rc-sign .sg{min-height:70px;width:100%;display:flex;align-items:center;justify-content:center}.rc-sign img{max-height:100px;max-width:200px;object-fit:contain}
+.rc-sign .nm{font-weight:700}
+.rc-stat{font-weight:700}.rc-stat.partial{color:#1e40af}.rc-stat.unpaid{color:#b45309}
+html.viewer #openReceiptEditor,html.viewer #tab-receipt{display:none!important}
 html.viewer .navbar,html.viewer .demo-banner,html.viewer #loginOverlay,html.viewer #tab-editor .page-head,html.viewer #tab-editor .notice{display:none!important}
 html.viewer body{padding-bottom:0}
 html.viewer .tab-section{display:none}html.viewer #tab-editor.active{display:block}
@@ -258,6 +302,16 @@ html.viewer #viewerMsg{display:block}
         <div class="form-group"><label>Jumlah Dibayar di luar DP (Rp)</label><input id="amountPaid" type="number" min="0" value="0" class="form-control"></div>
         <h3 class="section-title"><span class="step">④</span> Catatan (opsional)</h3>
         <div class="form-group"><label>Isi catatan (tampil di bawah Terbilang)</label><textarea id="notes" class="form-control" rows="2" placeholder="Catatan tambahan pada invoice"></textarea></div>
+        <details class="sec"><summary>🧾 Data Receipt (Bukti Pembayaran)</summary>
+          <div class="form-row">
+            <div class="form-group"><label>Tanggal Pembayaran</label><input id="payDate" type="date" class="form-control"><div class="muted">Kosong = tanggal invoice. Terisi otomatis saat invoice ditandai Lunas.</div></div>
+            <div class="form-group"><label>Metode Pembayaran</label><input id="payMethod" class="form-control" placeholder="Transfer"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Bank Penerima (Acquiring Bank)</label><input id="payBank" class="form-control" placeholder="Kosong = bank rekening 1, mis. BCA"></div>
+            <div class="form-group"><label>Catatan di Receipt</label><input id="receiptNotes" class="form-control" placeholder="Opsional"></div>
+          </div>
+        </details>
         <div class="form-actions">
           <button class="btn btn-primary" id="saveInvoice">💾 Simpan Invoice</button>
           <button class="btn btn-light" id="resetEditor">Reset Form</button>
@@ -272,7 +326,7 @@ html.viewer #viewerMsg{display:block}
     <div>
       <div class="notice no-print" id="imgWarn" style="display:none;background:#fef3c7;color:#92400e"></div>
       <div class="toolbar no-print" style="justify-content:flex-end;margin-bottom:10px">
-        <span class="muted" id="fitNote" style="margin-right:auto"></span><button class="btn btn-secondary" id="printInvoice">🖨 Cetak / Simpan PDF</button>
+        <span class="muted" id="fitNote" style="margin-right:auto"></span><button class="btn btn-light" id="openReceiptEditor">🧾 Lihat Receipt</button><button class="btn btn-secondary" id="printInvoice">🖨 Cetak / Simpan PDF</button>
       </div>
       <div class="preview-wrap" id="previewWrap">
       <div id="invoicePreview" class="invoice-paper"><div id="paperInner">
@@ -312,6 +366,46 @@ html.viewer #viewerMsg{display:block}
       </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="tab-receipt" class="tab-section">
+  <div class="page-head no-print"><h2>Receipt</h2><button class="btn btn-light" id="rcBack">← Kembali</button></div>
+  <div class="toolbar no-print" style="justify-content:flex-end;margin-bottom:10px">
+    <span class="muted" id="rcFitNote" style="margin-right:auto"></span>
+    <button class="btn btn-secondary" id="rcPrint">🖨 Cetak / Simpan PDF</button>
+  </div>
+  <div class="preview-wrap" id="rcWrap">
+  <div id="receiptPaper" class="receipt-paper"><div id="rcInner">
+    <div class="rc-head">
+      <div>
+        <div class="rc-title"><span class="a">Payment</span> <span class="b">Receipt</span></div>
+        <div class="rc-company" id="rcCompany"></div>
+        <div class="rc-cinfo" id="rcCompanyInfo"></div>
+      </div>
+      <img class="rc-logo" id="rcLogo" alt="Logo" src="images/logointi.png" onerror="this.style.display='none'">
+    </div>
+    <div class="rc-dbl"></div>
+    <div class="rc-meta">
+      <div class="rc-bill"><div class="rc-lbl">Billed To</div><div><div class="rc-cust" id="rcCust"></div><div class="rc-addr" id="rcAddr"></div></div></div>
+      <div class="rc-info" id="rcInfo"></div>
+    </div>
+    <table class="rc-table"><colgroup><col><col class="q"><col class="p"><col class="m"></colgroup>
+      <thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+      <tbody id="rcItems"></tbody></table>
+    <table class="rc-sum" id="rcSum"></table>
+    <div class="rc-lines"></div>
+    <div class="rc-terb"><div class="rc-lbl">Terbilang</div><div class="box" id="rcWords"></div></div>
+    <div class="rc-bottom">
+      <div class="rc-pay">
+        <div class="l">Payment Method</div><div id="rcMethod"></div>
+        <div class="l">Acquiring Bank</div><div id="rcBank"></div>
+        <div class="l">Notes</div><div id="rcNotes"></div>
+      </div>
+      <div class="rc-sign"><div>Signature</div><div class="sg"><img id="rcSignature" alt="Signature" style="display:none"></div><div class="nm" id="rcSigner"></div><div id="rcSignerTitle"></div></div>
+      <div class="rc-thanks" id="rcThanks"></div>
+    </div>
+  </div></div>
   </div>
 </section>
 
@@ -494,15 +588,15 @@ function applyPageMargin(){
   if(m!==_pm||!document.getElementById('pageStyle')){_pm=m;_a4px=0;document.documentElement.style.setProperty('--pm',m+'mm');let s=document.getElementById('pageStyle');if(!s){s=document.createElement('style');s.id='pageStyle';document.head.appendChild(s)}s.textContent='@page{size:A4 portrait;margin:'+m+'mm}'}
   document.body.classList.toggle('no-fit',settings.autoFit===false);
 }
-function fitOnePage(){
-  const inner=$('paperInner');if(!inner)return;
+function fitOnePage(pid,nid){
+  const inner=$(pid||'paperInner');if(!inner)return;
   if(!_a4px){const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;height:'+(297-2*_pm)+'mm;width:1px';document.body.appendChild(m);_a4px=m.offsetHeight;m.remove()}
   inner.style.zoom=1;
-  if(settings.autoFit===false){const n0=$('fitNote');if(n0)n0.textContent='';return}
+  if(settings.autoFit===false){const n0=$(nid||'fitNote');if(n0)n0.textContent='';return}
   const h=inner.offsetHeight;if(!h)return;
   const lim=_a4px*0.985,z=h>lim?Math.floor(lim/h*100)/100:1;
   inner.style.zoom=z;
-  const n=$('fitNote');if(n)n.textContent=z<1?`Isi otomatis dikecilkan ${Math.round(z*100)}% agar muat 1 halaman A4`+(z<0.6?' — terlalu banyak baris, sebaiknya dipersingkat':''):'';
+  const n=$(nid||'fitNote');if(n)n.textContent=z<1?`Isi otomatis dikecilkan ${Math.round(z*100)}% agar muat 1 halaman A4`+(z<0.6?' — terlalu banyak baris, sebaiknya dipersingkat':''):'';
 }
 document.querySelectorAll('.invoice-paper img').forEach(i=>['load','error'].forEach(ev=>i.addEventListener(ev,()=>fitPreview())));
 function fitPreview(){
@@ -526,6 +620,7 @@ function switchTab(tab){
   if(tab==='list')renderList();
   if(tab==='settings')fillSettings();
   if(tab==='editor')fitPreview();
+  if(tab==='receipt')fitReceiptPreview();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.nav-btn[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
@@ -570,6 +665,7 @@ function newInvoice(){
   switchTab('editor');
 }
 function clearEditor(){
+  ['payDate','payMethod','payBank','receiptNotes'].forEach(id=>$(id).value='');
   ['invoiceId','invoiceNo','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','notes','pdfLink','shareCode'].forEach(id=>$(id).value='');setCreatorDefault();refreshShareBox();
   $('invoiceDate').value=today();$('discount').value=0;$('taxPercent').value=0;$('pph23Percent').value=0;$('dpAmount').value=0;$('dpDate').value='';$('signCity').value='';$('signDate').value='';$('signHide').checked=false;$('amountPaid').value=0;$('paymentStatus').value='unpaid';$('itemRows').innerHTML='';
 }
@@ -678,6 +774,7 @@ function getFormData(){
     id:$('invoiceId').value||String(Date.now()),
     invoiceNo:$('invoiceNo').value.trim(),
     createdBy:$('createdBy').value,
+    payDate:$('payDate').value,payMethod:$('payMethod').value.trim(),payBank:$('payBank').value.trim(),receiptNotes:$('receiptNotes').value.trim(),
     shareCode:$('shareCode').value,
     pdfLink:safeUrl($('pdfLink').value),
     invoiceDate:$('invoiceDate').value,
@@ -727,6 +824,7 @@ function saveInvoice(silent){
   if(!d.invoiceDate){notify('Tanggal invoice wajib diisi.');return false}
   if(!d.items.length||d.total<=0){notify('Tambahkan minimal satu rincian tagihan dengan jumlah lebih dari nol.');return false}
   if(invoices.some(x=>x.invoiceNo===d.invoiceNo&&x.id!==d.id)){notify('Nomor invoice sudah digunakan. Silakan buat nomor baru.');return false}
+  if(d.status==='paid'&&!d.payDate){d.payDate=today();$('payDate').value=d.payDate}
   try{localStorage.setItem(CREATOR_KEY,d.createdBy)}catch(e){}
   const index=invoices.findIndex(x=>x.id===d.id);
   if(index>=0)invoices[index]=d;else invoices.unshift(d);
@@ -742,7 +840,7 @@ function editInvoice(id){
   const fields=['invoiceId','invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','amountPaid','notes'];
   const map={invoiceId:'id',invoiceNo:'invoiceNo',invoiceDate:'invoiceDate',customerName:'customerName',customerAddress:'customerAddress',customerContact:'customerContact',poNumber:'poNumber',periodStart:'periodStart',periodEnd:'periodEnd',dueDate:'dueDate',discount:'discount',taxPercent:'taxPercent',amountPaid:'amountPaid',notes:'notes'};
   fields.forEach(id=>$(id).value=d[map[id]]??(id==='discount'||id==='taxPercent'||id==='amountPaid'?0:''));
-  $('paymentStatus').value=d.status||'unpaid';$('createdBy').value=d.createdBy||'';$('pdfLink').value=d.pdfLink||'';$('shareCode').value=d.shareCode||'';refreshShareBox();
+  $('paymentStatus').value=d.status||'unpaid';$('createdBy').value=d.createdBy||'';$('payDate').value=d.payDate||'';$('payMethod').value=d.payMethod||'';$('payBank').value=d.payBank||'';$('receiptNotes').value=d.receiptNotes||'';$('pdfLink').value=d.pdfLink||'';$('shareCode').value=d.shareCode||'';refreshShareBox();
   $('pph23Percent').value=d.pphPercent??0;$('dpAmount').value=d.dp??0;$('dpDate').value=d.dpDate||'';$('signCity').value=d.signCity||'';$('signDate').value=d.signDate||'';$('signHide').checked=!!d.signHide;(d.items||[]).forEach(item=>addItemRow(item));if(!d.items?.length)addItemRow();
   $('editorHeading').textContent='Edit Invoice '+d.invoiceNo;updatePreview();switchTab('editor');
 }
@@ -751,7 +849,7 @@ function deleteInvoice(id){
   if(!confirm(`Hapus invoice ${d.invoiceNo}? Data yang dihapus tidak dapat dipulihkan kecuali ada backup.`))return;
   invoices=invoices.filter(x=>x.id!==id);saveAll();renderDashboard();renderList();
 }
-function actionButtons(d){return `<div class="actions"><button class="btn btn-light btn-sm" onclick="viewInvoice('${d.id}')">Lihat</button>${d.pdfLink?`<a class="btn btn-success btn-sm" href="${escapeHtml(d.pdfLink)}" target="_blank" rel="noopener" style="text-decoration:none">Link</a>`:''}<button class="btn btn-primary btn-sm" onclick="editInvoice('${d.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteInvoice('${d.id}')">Hapus</button></div>`}
+function actionButtons(d){return `<div class="actions"><button class="btn btn-light btn-sm" onclick="viewInvoice('${d.id}')">Lihat</button><button class="btn btn-secondary btn-sm" onclick="openReceiptById('${d.id}')">🧾 Receipt</button>${d.pdfLink?`<a class="btn btn-success btn-sm" href="${escapeHtml(d.pdfLink)}" target="_blank" rel="noopener" style="text-decoration:none">Link</a>`:''}<button class="btn btn-primary btn-sm" onclick="editInvoice('${d.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteInvoice('${d.id}')">Hapus</button></div>`}
 function viewInvoice(id){editInvoice(id);setViewOnly(true);$('editorHeading').textContent='Pratinjau Invoice';fitPreview()}
 function renderDashboard(){
   $('statTotal').textContent=invoices.length;
@@ -868,7 +966,7 @@ function togglePaid(id,checked){
   const d=invoices.find(x=>x.id===id);if(!d)return;
   if(!checked&&!confirm(`Batalkan status lunas untuk ${d.invoiceNo}? Jumlah dibayar akan dikembalikan ke Rp0.`)){renderList();return}
   const net=payable(d);
-  const dp=Number(d.dp)||0;d.amountPaid=checked?Math.max(0,net-dp):0;d.status=checked?'paid':(dp>0?'partial':'unpaid');d.remaining=checked?0:Math.max(0,net-dp);d.updatedAt=new Date().toISOString();
+  const dp=Number(d.dp)||0;d.amountPaid=checked?Math.max(0,net-dp):0;d.status=checked?'paid':(dp>0?'partial':'unpaid');d.remaining=checked?0:Math.max(0,net-dp);if(checked&&!d.payDate)d.payDate=today();d.updatedAt=new Date().toISOString();
   saveAll();renderDashboard();renderList();
 }
 $('setSignHeight').addEventListener('input',e=>{settings.signHeight=Math.min(160,Math.max(30,Number(e.target.value)||90));saveSettingsData();updatePreview()});
@@ -1015,6 +1113,75 @@ async function initViewer(){
     document.title='Invoice '+(data.invoice.invoiceNo||'');$('viewerMsg').style.display='none';
   }catch(e){console.error(e);show('Link invoice tidak valid atau tidak dapat dibuka.')}
 }
+
+/* ===== Receipt (bukti pembayaran) ===== */
+let receiptBack='list',receiptInv=null;
+const money2=v=>(Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const numTrim=v=>String(Math.round((Number(v)||0)*100)/100);
+const enDateLong=v=>{if(!v)return '-';const d=new Date(v+'T00:00:00');return isNaN(d)?'-':d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})};
+const titleCase=s=>String(s).replace(/\S+/g,w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase());
+function rcLine(label,v){v=(v||'').trim();if(!v)return '';return new RegExp('^\\s*'+label,'i').test(v)?v:label+' : '+v}
+function renderReceipt(d){
+  const s=settings,paid=d.status==='paid';
+  applyPageMargin();
+  $('rcCompany').textContent=s.company||'';
+  const web=(s.website||'').trim(),mail=(s.email||'').trim();
+  const mailLine=[rcLine('E-mail',mail),(web&&!mail.includes(web))?web:''].filter(Boolean).join(' | ');
+  $('rcCompanyInfo').innerHTML=[escapeHtml(s.address||''),escapeHtml(rcLine('Phone',s.phone)),escapeHtml(mailLine)].filter(Boolean).join('<br>');
+  setImg('rcLogo',s.logoCompany,'images/logointi.png');
+  $('rcCust').textContent=d.customerName||'-';
+  $('rcAddr').textContent=[d.customerAddress,d.customerContact].filter(Boolean).join('\n');
+  const stLabel=d.status==='partial'?'Partially Paid':'Unpaid';
+  $('rcInfo').innerHTML=`<div class="l">Payment Date</div><div class="v">${escapeHtml(enDateLong(d.payDate||d.invoiceDate))}</div><div class="l">Invoice No</div><div class="v">${escapeHtml(d.invoiceNo||'-')}</div>`+(paid?'':`<div class="l">Status</div><div class="v rc-stat ${d.status}">${stLabel}</div>`);
+  const items=d.items||[],MIN=12;
+  let rows=items.map(x=>{const q=(x.day??1)*x.qty;return `<tr><td>${escapeHtml(x.description||'-')}</td><td class="c">${numTrim(q)}</td><td class="n">${money2(x.price)}</td><td class="n">${money2(q*x.price)}</td></tr>`}).join('');
+  for(let i=items.length;i<MIN;i++)rows+='<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>';
+  $('rcItems').innerHTML=rows;
+  const total=payable(d),extra=(d.discount>0)||(d.tax>0)||(d.pph>0),sm=[];
+  if(extra)sm.push(['Subtotal',money2(d.subtotal),1]);
+  if(d.discount>0)sm.push(['Discount','-'+money2(d.discount),1]);
+  if(d.tax>0)sm.push([`VAT (${numTrim(d.taxPercent)}%)`,money2(d.tax),1]);
+  if(d.pph>0)sm.push([`Income Tax 23 (${numTrim(d.pphPercent)}%)`,'-'+money2(d.pph),1]);
+  sm.push(['Total',money2(total),0,'tot']);
+  if(!paid){sm.push(['Paid',money2(paidAmt(d)),1]);sm.push(['Balance',money2(unpaidAmt(d)),1])}
+  $('rcSum').innerHTML=sm.map(r=>`<tr class="${r[2]?'minor':''} ${r[3]||''}"><td>${escapeHtml(r[0])}</td><td class="s">:</td><td class="v">${escapeHtml(r[1])}</td></tr>`).join('');
+  $('rcWords').textContent=titleCase(getWords(total));
+  $('rcMethod').textContent=d.payMethod||'Transfer';
+  $('rcBank').textContent=d.payBank||(s.banks&&s.banks[0]&&s.banks[0].name)||'-';
+  $('rcNotes').textContent=d.receiptNotes||'';
+  const contact=[(s.contactEmail||'').split('|')[0].trim(),(s.contactPhone||'').split('|')[0].trim()].filter(Boolean).join(' or ');
+  $('rcThanks').innerHTML=[s.thank1,s.thank2,contact?'For inquiries or future bookings, please contact us at:<br>'+escapeHtml(contact):''].filter(Boolean).map(x=>x.includes('<br>')?x:escapeHtml(x)).join('<br>');
+  const g=$('rcSignature');if(s.signature){g.src=s.signature;g.style.display='';g.style.maxHeight=Math.min(160,Math.max(30,Number(s.signHeight)||90))+'px'}else{g.removeAttribute('src');g.style.display='none'}
+  $('rcSigner').textContent=s.signer||s.company||'';$('rcSignerTitle').textContent=s.signerTitle||'';
+}
+function fitReceiptPreview(){
+  fitOnePage('rcInner','rcFitNote');
+  const wrap=$('rcWrap'),p=$('receiptPaper');if(!wrap||!p)return;
+  const avail=wrap.clientWidth;if(!avail)return;
+  p.style.transform='none';p.style.marginLeft='0';
+  const w=p.offsetWidth,sc=Math.min(1,avail/w);
+  if(sc<1)p.style.transform=`scale(${sc})`;else p.style.marginLeft=Math.max(0,(avail-w)/2)+'px';
+  wrap.style.height=(p.offsetHeight*sc)+'px';
+}
+function openReceipt(d,back){receiptInv=d;receiptBack=back||'list';renderReceipt(d);switchTab('receipt')}
+function openReceiptById(id){const d=invoices.find(x=>x.id===id);if(!d)return;openReceipt(d,currentTab==='dashboard'?'dashboard':'list')}
+$('openReceiptEditor').addEventListener('click',()=>{const d=getFormData();if(!d.customerName){notify('Isi nama customer terlebih dahulu.');$('customerName').focus();return}openReceipt(d,'editor')});
+$('rcBack').addEventListener('click',()=>switchTab(receiptBack));
+$('rcPrint').addEventListener('click',()=>window.print());
+['rcLogo','rcSignature'].forEach(id=>$(id).addEventListener('load',()=>{if(currentTab==='receipt')fitReceiptPreview()}));
+window.addEventListener('resize',()=>{if(currentTab==='receipt')fitReceiptPreview()});
+let _title0=null;
+window.addEventListener('beforeprint',()=>{
+  if(currentTab!=='receipt'||!receiptInv)return;
+  document.body.classList.add('print-receipt');_title0=document.title;
+  document.title='Receipt '+(receiptInv.invoiceNo||'').replace(/[\\\/:*?"<>|]+/g,'-');
+  applyPageMargin();fitOnePage('rcInner','rcFitNote');
+});
+window.addEventListener('afterprint',()=>{
+  if(!document.body.classList.contains('print-receipt'))return;
+  document.body.classList.remove('print-receipt');if(_title0!==null){document.title=_title0;_title0=null}
+  fitReceiptPreview();
+});
 
 function labelCells(id){const tb=$(id),ths=[...tb.closest('table').querySelectorAll('thead th')].map(x=>x.textContent.trim());tb.querySelectorAll('tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(ths[i]&&!td.classList.contains('empty'))td.setAttribute('data-label',ths[i])}))}
 function init(){
