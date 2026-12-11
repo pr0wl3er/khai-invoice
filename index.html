@@ -73,6 +73,32 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13px;min-width:72
 .invoice-summary{width:55%;margin-left:auto;border-collapse:collapse}
 .invoice-summary td{padding:5px 7px;border-bottom:1px solid #e2e8f0}
 .invoice-summary #sumRowTotal td,.invoice-summary #sumRowNet td{background:#eff6ff;color:var(--primary);font-size:13px;font-weight:800;border-top:2px solid var(--primary)}
+.invoice-paper.receipt #paperInner{display:none}
+.invoice-paper:not(.receipt) #rcpInner{display:none}
+#rcpInner,#rcpInner *{font-family:Arial,Helvetica,sans-serif}
+#rcpInner{font-size:10.5px;color:#111;line-height:1.45}
+.rcp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.rcp-title{font-size:26px;font-weight:700;margin:0 0 12px;background:linear-gradient(90deg,#1e3a8a,#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.rcp-co{font-size:14px;font-weight:700;margin-bottom:6px}
+.rcp-info{font-size:9px;line-height:1.8}
+.rcp-logo{max-height:95px;max-width:140px;object-fit:contain}
+.rcp-rule{border-top:4px double var(--primary);margin:10px 0 16px}
+.rcp-meta{display:grid;grid-template-columns:1.5fr 1fr;gap:30px;font-size:9.5px}
+.rcp-row{display:flex;gap:14px;margin-bottom:5px}.rcp-row>b{width:72px;flex:none}.rcp-row>span{white-space:pre-line}
+.rcp-row2{display:flex;justify-content:space-between;gap:14px;margin-bottom:9px}
+.rcp-blue{color:#2563eb}
+.rcp-items{width:100%;border-collapse:collapse;border:1px solid var(--primary);margin-top:16px;table-layout:fixed}
+.rcp-items th{border:1px solid var(--primary);padding:3px 5px;text-align:left;font-size:10px}
+.rcp-items td{border-left:1px solid var(--primary);border-right:1px solid var(--primary);padding:3px 5px;height:19px;font-size:9.5px;vertical-align:top;word-break:break-word}
+.rcp-items tbody tr:nth-child(odd){background:#eef4fc}
+.rcp-items .c{text-align:center}.rcp-items .r{text-align:right}
+.rcp-tot{width:62%;margin-left:auto;border-collapse:collapse;margin-top:2px}.rcp-tot td{padding:4px 5px;font-weight:700;font-size:10px}.rcp-tot td:nth-child(2){width:18px}.rcp-tot td:nth-child(3){text-align:right}
+.rcp-words{display:flex;gap:12px;margin-top:16px;align-items:center}.rcp-words>b{width:105px;flex:none;font-size:10px}.rcp-words>div{flex:1;max-width:76%;background:#f3f4f6;padding:5px 8px;font-family:'Courier New',monospace!important;font-style:italic;font-size:9.5px;letter-spacing:.3px}
+.rcp-bottom{display:flex;justify-content:space-between;gap:24px;margin-top:16px}
+.rcp-left{flex:1}.rcp-pay{display:flex;gap:12px;margin-bottom:4px;font-size:9.5px}.rcp-pay>b{width:105px;flex:none}
+.rcp-thanks{margin-top:14px;font-size:9.5px;line-height:1.7}
+.rcp-sig{width:210px;text-align:center;font-size:9.5px;display:flex;flex-direction:column;align-items:center}
+.rcp-sig img{max-height:90px;max-width:210px;object-fit:contain}.rcp-sig b{font-size:9.5px}
 .terbilang-box{margin-top:14px;background:#f8fafc;border:1px dashed #94a3b8;padding:8px 10px;font-style:italic}
 .inv-bottom-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:25px;margin-top:22px}
 .payment-box h4{margin:0 0 6px;color:var(--primary);font-size:11px}
@@ -226,6 +252,7 @@ html.viewer #viewerMsg{display:block}
         <h3 class="section-title"><span class="step">①</span> Data Invoice & Customer</h3>
         <input type="hidden" id="invoiceId"><input type="hidden" id="shareCode">
         <div class="form-group"><label>Jenis Dokumen</label><select id="docType" class="form-control"><option value="invoice">Invoice</option><option value="receipt">Receipt (Kwitansi)</option></select></div>
+        <div id="rcpFields" style="display:none"><div class="form-row"><div class="form-group"><label>Tanggal Pembayaran (Payment Date)</label><input id="payDate" type="date" class="form-control"></div><div class="form-group"><label>No. Invoice Referensi (tampil di Receipt)</label><input id="refNo" class="form-control" placeholder="mis. INV-OCT-2098"></div></div><div class="form-row"><div class="form-group"><label>Metode Pembayaran</label><input id="payMethod" class="form-control" value="Transfer"></div><div class="form-group"><label>Bank Penerima</label><input id="payBank" class="form-control" value="BCA"></div></div></div>
         <div class="form-row">
           <div class="form-group"><label>Nomor Invoice (bisa diedit)</label><input id="invoiceNo" class="form-control" placeholder="KMT/INV/2027/0001"></div>
           <div class="form-group"><label>Tanggal Invoice</label><input id="invoiceDate" type="date" class="form-control" required></div>
@@ -276,7 +303,28 @@ html.viewer #viewerMsg{display:block}
         <span class="muted" id="fitNote" style="margin-right:auto"></span><button class="btn btn-secondary" id="printInvoice">🖨 Cetak / Simpan PDF</button>
       </div>
       <div class="preview-wrap" id="previewWrap">
-      <div id="invoicePreview" class="invoice-paper"><div id="paperInner">
+      <div id="invoicePreview" class="invoice-paper"><div id="rcpInner">
+          <div class="rcp-head">
+            <div><h1 class="rcp-title">Payment Receipt</h1><div class="rcp-co" id="rcpCompany"></div><div class="rcp-info" id="rcpInfo"></div></div>
+            <img class="rcp-logo" id="rcpLogo" src="images/logointi.png" alt="Logo" onerror="this.style.display='none'">
+          </div>
+          <div class="rcp-rule"></div>
+          <div class="rcp-meta"><div id="rcpBill"></div><div id="rcpRight"></div></div>
+          <table class="rcp-items"><colgroup><col><col style="width:12%"><col style="width:17%"><col style="width:17%"></colgroup><thead><tr><th>Description</th><th class="c">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead><tbody id="rcpItems"></tbody></table>
+          <table class="rcp-tot"><tr><td>Total</td><td>:</td><td id="rcpTotal">0.00</td></tr></table>
+          <div class="rcp-rule" style="margin:2px 0 0"></div>
+          <div class="rcp-words"><b>Terbilang</b><div id="rcpWords"></div></div>
+          <div class="rcp-bottom">
+            <div class="rcp-left">
+              <div class="rcp-pay"><b>Payment Method</b><span id="rcpMethod"></span></div>
+              <div class="rcp-pay"><b>Acquiring Bank</b><span id="rcpBank"></span></div>
+              <div class="rcp-pay"><b>Notes</b><span id="rcpNotes" style="white-space:pre-line"></span></div>
+              <div class="rcp-thanks" id="rcpThanks"></div>
+            </div>
+            <div class="rcp-sig"><div>Signature</div><img id="rcpSign" alt="" style="display:none"><b id="rcpSigner"></b></div>
+          </div>
+        </div>
+        <div id="paperInner">
         <img class="invoice-banner" id="pvBannerTop" src="images/banneratas.png" alt="Header Invoice" onerror="this.style.display='none'">
         <div class="invoice-header">
           <div class="company-block">
@@ -302,13 +350,6 @@ html.viewer #viewerMsg{display:block}
           <tr id="sumRowPaid"><td id="pvPaidLabel">Sudah Dibayar</td><td class="text-right" id="pvPaid">Rp0</td></tr>
           <tr id="sumRowRemaining"><td>Sisa Tagihan</td><td class="text-right" id="pvRemaining">Rp0</td></tr>
         </table>
-        <div class="terbilang-box"><strong id="pvWordsLbl">Terbilang (Inwords):</strong> <span id="pvWords">Nol rupiah</span></div>
-        <div class="notes-box" id="pvNotesBox" style="display:none"><strong id="pvNotesTitle">Catatan</strong><div id="pvNotes"></div></div>
-        <div class="inv-bottom-grid">
-          <div class="payment-box"><h4>PAYMENT INFORMATION</h4><div id="pvBank"></div><div id="pvPdfLink" style="display:none;margin-top:8px;font-size:10px"></div></div>
-          <div class="signature-box"><div id="pvCityDate"></div><div class="signature-space"><img id="pvSignature" alt="Tanda tangan" style="display:none"></div><div class="signature-name" id="pvSigner">PT. KHAI MAHENIA TRANS</div><div id="pvSignerTitle"></div></div>
-        </div>
-        <div class="invoice-footer"><div class="foot-left"><img class="thanks-img" id="pvThanks" src="images/thankyou.png" alt="Thank you" onerror="this.style.display='none'"><div class="foot-thank1" id="pvThank1"></div><div id="pvThank2"></div></div><div class="foot-right"><strong id="pvContactTitle"></strong><div id="pvContactPhone"></div><div id="pvContactEmail"></div></div></div>
         </div>
       </div>
       </div>
@@ -496,7 +537,7 @@ function applyPageMargin(){
   document.body.classList.toggle('no-fit',settings.autoFit===false);
 }
 function fitOnePage(){
-  const inner=$('paperInner');if(!inner)return;
+  const rcOn=$('invoicePreview').classList.contains('receipt'),inner=$(rcOn?'rcpInner':'paperInner');if(!inner)return;$('paperInner').style.zoom=1;$('rcpInner').style.zoom=1;
   if(!_a4px){const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;height:'+(297-2*_pm)+'mm;width:1px';document.body.appendChild(m);_a4px=m.offsetHeight;m.remove()}
   inner.style.zoom=1;
   if(settings.autoFit===false){const n0=$('fitNote');if(n0)n0.textContent='';return}
@@ -572,7 +613,7 @@ function newInvoice(){
   switchTab('editor');
 }
 function clearEditor(){
-  ['invoiceId','invoiceNo','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','notes','pdfLink','shareCode'].forEach(id=>$(id).value='');setCreatorDefault();$('docType').value='invoice';refreshShareBox();
+  ['invoiceId','invoiceNo','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','notes','pdfLink','shareCode'].forEach(id=>$(id).value='');setCreatorDefault();$('docType').value='invoice';$('payDate').value='';$('refNo').value='';$('payMethod').value='Transfer';$('payBank').value='BCA';refreshShareBox();
   $('invoiceDate').value=today();$('discount').value=0;$('taxPercent').value=0;$('pph23Percent').value=0;$('dpAmount').value=0;$('dpDate').value='';$('signCity').value='';$('signDate').value='';$('signHide').checked=false;$('amountPaid').value=0;$('paymentStatus').value='unpaid';$('itemRows').innerHTML='';
 }
 $('resetEditor').addEventListener('click',()=>{if(confirm('Kosongkan form invoice ini?')){clearEditor();$('invoiceNo').value=nextInvoiceNo();addItemRow();updatePreview()}});
@@ -670,7 +711,7 @@ function applyInvoiceDisplay(){
   ['subtotal','dp','discount','dpp','tax','total','pph','net','paid','remaining'].forEach(k=>{const row=$('sumRow'+k[0].toUpperCase()+k.slice(1));if(row)row.style.display=sm[k]===false?'none':'';});
   setImg('pvBannerTop',settings.bannerTop,'images/banneratas.png');
   
-  setImg('pvLogo',settings.logoCompany,'images/logointi.png');setImg('pvThanks',settings.thankImg,'images/thankyou.png');
+  setImg('pvLogo',settings.logoCompany,'images/logointi.png');setImg('rcpLogo',settings.logoCompany,'images/logointi.png');setImg('pvThanks',settings.thankImg,'images/thankyou.png');
 }
 function getFormData(){
   const items=getItems(),calc=calculate(items,$('discount').value,$('taxPercent').value,$('pph23Percent').value);
@@ -680,7 +721,7 @@ function getFormData(){
     id:$('invoiceId').value||String(Date.now()),
     invoiceNo:$('invoiceNo').value.trim(),
     createdBy:$('createdBy').value,
-    shareCode:$('shareCode').value,docType:$('docType').value,
+    shareCode:$('shareCode').value,docType:$('docType').value,payDate:$('payDate').value,refNo:$('refNo').value.trim(),payMethod:$('payMethod').value.trim(),payBank:$('payBank').value.trim(),
     pdfLink:safeUrl($('pdfLink').value),
     invoiceDate:$('invoiceDate').value,
     customerName:$('customerName').value.trim(),
@@ -698,6 +739,29 @@ function getFormData(){
   };
 }
 function metaRows(rows){return rows.map(r=>`<tr><td>${escapeHtml(r[0])}</td><td>: ${escapeHtml(r[1])}</td></tr>`).join('')}
+const fmt2=v=>(Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const titleCase=t=>t.replace(/\b\w/g,c=>c.toUpperCase());
+function updateReceipt(d,s,rc){
+  $('rcpFields').style.display=rc?'':'none';
+  if(!rc)return;
+  const rcv=(d.dp+d.amountPaid)||d.net;
+  $('rcpCompany').textContent=s.company;
+  $('rcpInfo').innerHTML=[s.address,s.phone&&'Phone : '+s.phone,s.email&&'E-mail : '+s.email].filter(Boolean).map(escapeHtml).join('<br>');
+  const addr=[d.customerAddress,d.customerContact].filter(Boolean).join('\n');
+  $('rcpBill').innerHTML='<div class="rcp-row"><b>Billed To</b><span><b>'+escapeHtml(d.customerName||'Nama Customer')+'</b></span></div>'+((s.showCustAddress!==false&&addr)?'<div class="rcp-row"><b>Address</b><span class="rcp-blue">'+escapeHtml(addr)+'</span></div>':'');
+  const pd=d.payDate||d.invoiceDate,pdt=pd?new Date(pd+'T00:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}):'-';
+  $('rcpRight').innerHTML='<div class="rcp-row2"><b>Payment Date</b><span>'+escapeHtml(pdt)+'</span></div><div class="rcp-row2"><b>Invoice No</b><span>'+escapeHtml(d.refNo||d.invoiceNo||'-')+'</span></div>';
+  const rows=d.items.map(x=>{const q=(x.day??1)*x.qty;return '<tr><td>'+escapeHtml(x.description||'-')+'</td><td class="c">'+q+'</td><td class="r">'+fmt2(x.price)+'</td><td class="r">'+fmt2(q*x.price)+'</td></tr>'});
+  while(rows.length<10)rows.push('<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>');
+  $('rcpItems').innerHTML=rows.join('');
+  $('rcpTotal').textContent=fmt2(rcv);
+  $('rcpWords').textContent=titleCase(getWords(rcv));
+  $('rcpMethod').textContent=d.payMethod||'';$('rcpBank').textContent=d.payBank||'';$('rcpNotes').textContent=d.notes||'';
+  const em=(s.contactEmail||'').split('|')[0].trim(),ph=(s.contactPhone||'').split('|')[0].trim();
+  $('rcpThanks').innerHTML=[`Thank you for choosing ${s.company}.`,'We are honored to serve your transportation needs.','For inquiries or future bookings, please contact us at:',[em,ph].filter(Boolean).join(' or ')].map(escapeHtml).join('<br>');
+  const g=$('rcpSign');if(s.signature){g.src=s.signature;g.style.display='';g.style.maxHeight=Math.min(160,Math.max(30,Number(s.signHeight)||90))+'px'}else{g.removeAttribute('src');g.style.display='none'}
+  $('rcpSigner').textContent=s.signer||s.company;
+}
 function updatePreview(){
   applyPageMargin();
   const d=getFormData(),s=settings,L=s.labels;
@@ -705,6 +769,8 @@ function updatePreview(){
   $('pvDocTitle').textContent=rc?'RECEIPT':'INVOICE';
   $('pvWordsLbl').textContent=rc?'Telah diterima (Inwords):':'Terbilang (Inwords):';
   document.querySelector('.payment-box').style.display=rc?'none':'';
+  $('invoicePreview').classList.toggle('receipt',rc);
+  updateReceipt(d,s,rc);
   $('pvCompany').textContent=s.company;$('pvCompanyInfo').innerHTML=[s.address,s.phone,s.email].filter(Boolean).map(escapeHtml).join('<br>')||'Alamat dan kontak perusahaan';
   $('pvWeb').textContent=s.website?'web: '+s.website:'';
   $('pvBillTitle').textContent=L.billTo;
@@ -722,7 +788,7 @@ function updatePreview(){
   {const g=$('pvSignature'),sh=Math.min(160,Math.max(30,Number(s.signHeight)||90));g.style.maxHeight=sh+'px';g.parentElement.style.height=s.signature?'auto':'60px';if(s.signature){g.src=s.signature;g.style.display=''}else{g.removeAttribute('src');g.style.display='none'}}$('pvSigner').textContent=s.signer||s.company;{const st=$('pvSignerTitle'),v=(s.signerTitle||'').trim();st.textContent=v==='Hormat kami'?'':v;st.style.display=st.textContent?'':'none'}$('pvThank1').textContent=s.thank1;$('pvThank2').textContent=s.thank2;$('pvContactTitle').textContent=s.contactTitle;$('pvContactPhone').textContent=s.contactPhone;$('pvContactEmail').textContent=s.contactEmail;
   fitPreview();
 }
-['invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','pph23Percent','dpAmount','dpDate','signCity','signDate','signHide','amountPaid','notes','paymentStatus','createdBy','pdfLink','docType'].forEach(id=>$(id).addEventListener('input',updatePreview));
+['invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','pph23Percent','dpAmount','dpDate','signCity','signDate','signHide','amountPaid','notes','paymentStatus','createdBy','pdfLink','docType','payDate','refNo','payMethod','payBank'].forEach(id=>$(id).addEventListener('input',updatePreview));
 $('paymentStatus').addEventListener('change',()=>{const v=$('paymentStatus').value;const total=calculate(getItems(),$('discount').value,$('taxPercent').value,$('pph23Percent').value).net;if(v==='paid')$('amountPaid').value=Math.max(0,total-(Number($('dpAmount').value)||0));else if(v==='unpaid')$('amountPaid').value=0;updatePreview()});
 $('saveInvoice').addEventListener('click',()=>saveInvoice());
 function saveInvoice(silent){
@@ -748,7 +814,7 @@ function editInvoice(id){
   const fields=['invoiceId','invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','amountPaid','notes'];
   const map={invoiceId:'id',invoiceNo:'invoiceNo',invoiceDate:'invoiceDate',customerName:'customerName',customerAddress:'customerAddress',customerContact:'customerContact',poNumber:'poNumber',periodStart:'periodStart',periodEnd:'periodEnd',dueDate:'dueDate',discount:'discount',taxPercent:'taxPercent',amountPaid:'amountPaid',notes:'notes'};
   fields.forEach(id=>$(id).value=d[map[id]]??(id==='discount'||id==='taxPercent'||id==='amountPaid'?0:''));
-  $('paymentStatus').value=d.status||'unpaid';$('createdBy').value=d.createdBy||'';$('docType').value=d.docType||'invoice';$('pdfLink').value=d.pdfLink||'';$('shareCode').value=d.shareCode||'';refreshShareBox();
+  $('paymentStatus').value=d.status||'unpaid';$('createdBy').value=d.createdBy||'';$('docType').value=d.docType||'invoice';$('payDate').value=d.payDate||'';$('refNo').value=d.refNo||'';$('payMethod').value=d.payMethod??'Transfer';$('payBank').value=d.payBank??'BCA';$('pdfLink').value=d.pdfLink||'';$('shareCode').value=d.shareCode||'';refreshShareBox();
   $('pph23Percent').value=d.pphPercent??0;$('dpAmount').value=d.dp??0;$('dpDate').value=d.dpDate||'';$('signCity').value=d.signCity||'';$('signDate').value=d.signDate||'';$('signHide').checked=!!d.signHide;(d.items||[]).forEach(item=>addItemRow(item));if(!d.items?.length)addItemRow();
   $('editorHeading').textContent='Edit Invoice '+d.invoiceNo;updatePreview();switchTab('editor');
 }
