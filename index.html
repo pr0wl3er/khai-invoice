@@ -1131,9 +1131,8 @@ function renderReceipt(d){
   $('rcAddr').textContent=[d.customerAddress,d.customerContact].filter(Boolean).join('\n');
   const stLabel=d.status==='partial'?'Partially Paid':'Unpaid';
   $('rcInfo').innerHTML=`<div class="l">Payment Date</div><div class="v">${escapeHtml(enDateLong(d.payDate||d.invoiceDate))}</div><div class="l">Invoice No</div><div class="v">${escapeHtml(d.invoiceNo||'-')}</div>`+(paid?'':`<div class="l">Status</div><div class="v rc-stat ${d.status}">${stLabel}</div>`);
-  const items=d.items||[],MIN=12;
+  const items=d.items||[];
   let rows=items.map(x=>{const q=(x.day??1)*x.qty;return `<tr><td>${escapeHtml(x.description||'-')}</td><td class="c">${numTrim(q)}</td><td class="n">${money2(x.price)}</td><td class="n">${money2(q*x.price)}</td></tr>`}).join('');
-  for(let i=items.length;i<MIN;i++)rows+='<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>';
   $('rcItems').innerHTML=rows;
   const total=payable(d),extra=(d.discount>0)||(d.tax>0)||(d.pph>0),sm=[];
   if(extra)sm.push(['Subtotal',money2(d.subtotal),1]);
