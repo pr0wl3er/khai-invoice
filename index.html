@@ -225,6 +225,7 @@ html.viewer #viewerMsg{display:block}
       <div class="card">
         <h3 class="section-title"><span class="step">①</span> Data Invoice & Customer</h3>
         <input type="hidden" id="invoiceId"><input type="hidden" id="shareCode">
+        <div class="form-group"><label>Jenis Dokumen</label><select id="docType" class="form-control"><option value="invoice">Invoice</option><option value="receipt">Receipt (Kwitansi)</option></select></div>
         <div class="form-row">
           <div class="form-group"><label>Nomor Invoice (bisa diedit)</label><input id="invoiceNo" class="form-control" placeholder="KMT/INV/2027/0001"></div>
           <div class="form-group"><label>Tanggal Invoice</label><input id="invoiceDate" type="date" class="form-control" required></div>
@@ -282,7 +283,7 @@ html.viewer #viewerMsg{display:block}
             <img class="company-logo" id="pvLogo" src="images/logointi.png" alt="Logo" onerror="this.style.display='none'">
             <div><div class="company-name" id="pvCompany">PT. KHAI MAHENIA TRANS</div><div class="company-info" id="pvCompanyInfo">Alamat perusahaan<br>Telepon / Email perusahaan</div></div>
           </div>
-          <div class="invoice-mark"><h2>INVOICE</h2><div id="pvWeb">web: www.khaitrans.com</div></div>
+          <div class="invoice-mark"><h2 id="pvDocTitle">INVOICE</h2><div id="pvWeb">web: www.khaitrans.com</div></div>
         </div>
         <div class="inv-meta-grid">
           <div><h4 id="pvBillTitle">Ditagih kepada</h4><table class="meta-table"><tbody id="pvBillTo"></tbody></table></div>
@@ -301,7 +302,7 @@ html.viewer #viewerMsg{display:block}
           <tr id="sumRowPaid"><td id="pvPaidLabel">Sudah Dibayar</td><td class="text-right" id="pvPaid">Rp0</td></tr>
           <tr id="sumRowRemaining"><td>Sisa Tagihan</td><td class="text-right" id="pvRemaining">Rp0</td></tr>
         </table>
-        <div class="terbilang-box"><strong>Terbilang (Inwords):</strong> <span id="pvWords">Nol rupiah</span></div>
+        <div class="terbilang-box"><strong id="pvWordsLbl">Terbilang (Inwords):</strong> <span id="pvWords">Nol rupiah</span></div>
         <div class="notes-box" id="pvNotesBox" style="display:none"><strong id="pvNotesTitle">Catatan</strong><div id="pvNotes"></div></div>
         <div class="inv-bottom-grid">
           <div class="payment-box"><h4>PAYMENT INFORMATION</h4><div id="pvBank"></div><div id="pvPdfLink" style="display:none;margin-top:8px;font-size:10px"></div></div>
@@ -541,10 +542,10 @@ const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DE
 const INV_SEQ_BASE=2165; /* nomor terakhir yang diketahui (INV-DEC-2165); dipakai bila belum ada data */
 function invMonth(dateStr){const m=/^\d{4}-(\d{2})/.exec(dateStr||'');const i=m?parseInt(m[1],10)-1:new Date().getMonth();return MON[i]||MON[new Date().getMonth()]}
 function nextInvoiceNo(){
-  const nums=invoices.map(x=>/^INV-[A-Za-z]{3}-(\d+)$/.exec((x.invoiceNo||'').trim())).filter(Boolean).map(m=>parseInt(m[1],10));
+  const nums=invoices.map(x=>/^(?:INV|RCP)-[A-Za-z]{3}-(\d+)$/.exec((x.invoiceNo||'').trim())).filter(Boolean).map(m=>parseInt(m[1],10));
   const next=Math.max(INV_SEQ_BASE,...nums)+1;
   const de=$('invoiceDate');
-  return 'INV-'+invMonth(de&&de.value)+'-'+next;
+  return (($('docType')||{}).value==='receipt'?'RCP-':'INV-')+invMonth(de&&de.value)+'-'+next;
 }
 function safeUrl(v){v=(v||'').trim();if(!v)return '';if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}}
 const CREATOR_KEY='khai_invoice_creator';
@@ -556,7 +557,8 @@ function fillCreators(){
   cb.value=pc;lc.value=names.includes(pl)?pl:'all';
 }
 function setCreatorDefault(){let v='';try{v=localStorage.getItem(CREATOR_KEY)||''}catch(e){}$('createdBy').value=(settings.creators||[]).includes(v)?v:''}
-$('invoiceDate').addEventListener('change',()=>{if($('invoiceId').value)return;const m=/^INV-[A-Za-z]{3}-(\d+)$/.exec($('invoiceNo').value.trim());if(m){$('invoiceNo').value='INV-'+invMonth($('invoiceDate').value)+'-'+m[1];updatePreview()}});
+$('invoiceDate').addEventListener('change',()=>{if($('invoiceId').value)return;const m=/^(INV|RCP)-[A-Za-z]{3}-(\d+)$/.exec($('invoiceNo').value.trim());if(m){$('invoiceNo').value=m[1]+'-'+invMonth($('invoiceDate').value)+'-'+m[2];updatePreview()}});
+$('docType').addEventListener('change',()=>{if(!$('invoiceId').value){const m=/^(INV|RCP)-([A-Za-z]{3}-\d+)$/.exec($('invoiceNo').value.trim());if(m)$('invoiceNo').value=($('docType').value==='receipt'?'RCP-':'INV-')+m[2]}updatePreview()});
 $('listCreator').addEventListener('change',renderList);
 function newInvoice(){
   setViewOnly(false);
@@ -570,7 +572,7 @@ function newInvoice(){
   switchTab('editor');
 }
 function clearEditor(){
-  ['invoiceId','invoiceNo','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','notes','pdfLink','shareCode'].forEach(id=>$(id).value='');setCreatorDefault();refreshShareBox();
+  ['invoiceId','invoiceNo','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','notes','pdfLink','shareCode'].forEach(id=>$(id).value='');setCreatorDefault();$('docType').value='invoice';refreshShareBox();
   $('invoiceDate').value=today();$('discount').value=0;$('taxPercent').value=0;$('pph23Percent').value=0;$('dpAmount').value=0;$('dpDate').value='';$('signCity').value='';$('signDate').value='';$('signHide').checked=false;$('amountPaid').value=0;$('paymentStatus').value='unpaid';$('itemRows').innerHTML='';
 }
 $('resetEditor').addEventListener('click',()=>{if(confirm('Kosongkan form invoice ini?')){clearEditor();$('invoiceNo').value=nextInvoiceNo();addItemRow();updatePreview()}});
@@ -678,7 +680,7 @@ function getFormData(){
     id:$('invoiceId').value||String(Date.now()),
     invoiceNo:$('invoiceNo').value.trim(),
     createdBy:$('createdBy').value,
-    shareCode:$('shareCode').value,
+    shareCode:$('shareCode').value,docType:$('docType').value,
     pdfLink:safeUrl($('pdfLink').value),
     invoiceDate:$('invoiceDate').value,
     customerName:$('customerName').value.trim(),
@@ -699,16 +701,20 @@ function metaRows(rows){return rows.map(r=>`<tr><td>${escapeHtml(r[0])}</td><td>
 function updatePreview(){
   applyPageMargin();
   const d=getFormData(),s=settings,L=s.labels;
+  const rc=d.docType==='receipt';
+  $('pvDocTitle').textContent=rc?'RECEIPT':'INVOICE';
+  $('pvWordsLbl').textContent=rc?'Telah diterima (Inwords):':'Terbilang (Inwords):';
+  document.querySelector('.payment-box').style.display=rc?'none':'';
   $('pvCompany').textContent=s.company;$('pvCompanyInfo').innerHTML=[s.address,s.phone,s.email].filter(Boolean).map(escapeHtml).join('<br>')||'Alamat dan kontak perusahaan';
   $('pvWeb').textContent=s.website?'web: '+s.website:'';
   $('pvBillTitle').textContent=L.billTo;
   $('pvBillTo').innerHTML=metaRows([[L.custName,d.customerName||'Nama Customer'],...(s.showCustAddress!==false?[[L.custAddress,d.customerAddress||'Alamat customer']]:[]),...(d.customerContact?[[L.custContact,d.customerContact]]:[]),...(d.poNumber?[[L.custPO,d.poNumber]]:[])]);
   $('pvInfoTitle').textContent=L.infoTitle;
-  $('pvInfo').innerHTML=metaRows([[L.infoNo,d.invoiceNo||'-'],[L.infoDate,dateFmt(d.dueDate)],...(s.showInfoPO!==false?[[L.infoPO,d.poNumber||'-']]:[]),...(s.showCreator&&d.createdBy?[['Dibuat oleh',d.createdBy]]:[])]);
+  $('pvInfo').innerHTML=metaRows([[rc?'No Receipt':L.infoNo,d.invoiceNo||'-'],[L.infoDate,dateFmt(d.dueDate)],...(s.showInfoPO!==false?[[L.infoPO,d.poNumber||'-']]:[]),...(s.showCreator&&d.createdBy?[['Dibuat oleh',d.createdBy]]:[])]);
   $('pvItems').innerHTML=d.items.length?d.items.map((x,i)=>`<tr><td class="text-center">${i+1}</td><td>${escapeHtml(x.description||'-')}</td><td class="text-center col-day">${x.day??1}</td><td class="text-center col-qty">${x.qty}</td><td class="text-right">${rupiah(x.price)}</td><td class="text-right">${rupiah((x.day??1)*x.qty*x.price)}</td></tr>`).join(''):'<tr><td colspan="6" class="text-center">Belum ada rincian</td></tr>';
   applyInvoiceDisplay();
   $('pvSubtotal').textContent=rupiah(d.subtotal);$('pvDiscount').textContent='-'+rupiah(d.discount);$('pvDpp').textContent=rupiah(d.dpp);$('pvTax').textContent=rupiah(d.tax)+` (${d.taxPercent}%)`;$('pvTotal').textContent=rupiah(d.total);$('pvPph').textContent='-'+rupiah(d.pph);$('pvNet').textContent=rupiah(d.net);$('pvPphLabel').textContent=`PPh Pasal 23 (${d.pphPercent}%)`;if(!(d.pphPercent>0)){$('sumRowPph').style.display='none';$('sumRowNet').style.display='none'}$('pvPaid').textContent=rupiah(d.amountPaid);$('pvRemaining').textContent=rupiah(d.remaining);$('pvDpLabel').textContent=L.dp+(d.dpDate?' ('+dateFmt(d.dpDate)+')':'');$('pvDp').textContent='-'+rupiah(d.dp);if(!(d.dp>0))$('sumRowDp').style.display='none';$('pvPaidLabel').textContent=d.dp>0?'Pembayaran Lain (di luar DP)':'Sudah Dibayar';
-  $('pvWords').textContent=getWords(d.total);
+  $('pvWords').textContent=getWords(rc?(d.dp+d.amountPaid):d.total);
   $('pvBank').innerHTML=s.banks.filter(b=>b.name||b.accountNo).map(b=>`<div class="bank-item"><div class="bank-name">${b.logo?`<img class="bank-logo" src="${escapeHtml(b.logo)}" alt="" onerror="this.style.display='none'">`:''}<strong>${escapeHtml(b.name)}</strong></div><table class="bank-table">${metaRows([['Account Number',b.accountNo],['Account Name',b.accountName],['Swift Code',b.swift],['Currency',b.currency]].filter(r=>r[1]))}</table></div>`).join('')||'Informasi rekening belum diatur.';
   {const pl=$('pvPdfLink'),u=d.pdfLink;if(u){pl.style.display='';pl.innerHTML='<strong>Payment Link:</strong><br><a href="'+escapeHtml(u)+'" target="_blank" rel="noopener" style="color:var(--primary);word-break:break-all">'+escapeHtml(u)+'</a>'}else{pl.style.display='none';pl.innerHTML=''}}
   $('pvNotesTitle').textContent=L.notes;
@@ -716,7 +722,7 @@ function updatePreview(){
   {const g=$('pvSignature'),sh=Math.min(160,Math.max(30,Number(s.signHeight)||90));g.style.maxHeight=sh+'px';g.parentElement.style.height=s.signature?'auto':'60px';if(s.signature){g.src=s.signature;g.style.display=''}else{g.removeAttribute('src');g.style.display='none'}}$('pvSigner').textContent=s.signer||s.company;{const st=$('pvSignerTitle'),v=(s.signerTitle||'').trim();st.textContent=v==='Hormat kami'?'':v;st.style.display=st.textContent?'':'none'}$('pvThank1').textContent=s.thank1;$('pvThank2').textContent=s.thank2;$('pvContactTitle').textContent=s.contactTitle;$('pvContactPhone').textContent=s.contactPhone;$('pvContactEmail').textContent=s.contactEmail;
   fitPreview();
 }
-['invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','pph23Percent','dpAmount','dpDate','signCity','signDate','signHide','amountPaid','notes','paymentStatus','createdBy','pdfLink'].forEach(id=>$(id).addEventListener('input',updatePreview));
+['invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','pph23Percent','dpAmount','dpDate','signCity','signDate','signHide','amountPaid','notes','paymentStatus','createdBy','pdfLink','docType'].forEach(id=>$(id).addEventListener('input',updatePreview));
 $('paymentStatus').addEventListener('change',()=>{const v=$('paymentStatus').value;const total=calculate(getItems(),$('discount').value,$('taxPercent').value,$('pph23Percent').value).net;if(v==='paid')$('amountPaid').value=Math.max(0,total-(Number($('dpAmount').value)||0));else if(v==='unpaid')$('amountPaid').value=0;updatePreview()});
 $('saveInvoice').addEventListener('click',()=>saveInvoice());
 function saveInvoice(silent){
@@ -742,7 +748,7 @@ function editInvoice(id){
   const fields=['invoiceId','invoiceNo','invoiceDate','customerName','customerAddress','customerContact','poNumber','periodStart','periodEnd','dueDate','discount','taxPercent','amountPaid','notes'];
   const map={invoiceId:'id',invoiceNo:'invoiceNo',invoiceDate:'invoiceDate',customerName:'customerName',customerAddress:'customerAddress',customerContact:'customerContact',poNumber:'poNumber',periodStart:'periodStart',periodEnd:'periodEnd',dueDate:'dueDate',discount:'discount',taxPercent:'taxPercent',amountPaid:'amountPaid',notes:'notes'};
   fields.forEach(id=>$(id).value=d[map[id]]??(id==='discount'||id==='taxPercent'||id==='amountPaid'?0:''));
-  $('paymentStatus').value=d.status||'unpaid';$('createdBy').value=d.createdBy||'';$('pdfLink').value=d.pdfLink||'';$('shareCode').value=d.shareCode||'';refreshShareBox();
+  $('paymentStatus').value=d.status||'unpaid';$('createdBy').value=d.createdBy||'';$('docType').value=d.docType||'invoice';$('pdfLink').value=d.pdfLink||'';$('shareCode').value=d.shareCode||'';refreshShareBox();
   $('pph23Percent').value=d.pphPercent??0;$('dpAmount').value=d.dp??0;$('dpDate').value=d.dpDate||'';$('signCity').value=d.signCity||'';$('signDate').value=d.signDate||'';$('signHide').checked=!!d.signHide;(d.items||[]).forEach(item=>addItemRow(item));if(!d.items?.length)addItemRow();
   $('editorHeading').textContent='Edit Invoice '+d.invoiceNo;updatePreview();switchTab('editor');
 }
@@ -751,6 +757,7 @@ function deleteInvoice(id){
   if(!confirm(`Hapus invoice ${d.invoiceNo}? Data yang dihapus tidak dapat dipulihkan kecuali ada backup.`))return;
   invoices=invoices.filter(x=>x.id!==id);saveAll();renderDashboard();renderList();
 }
+const docTag=d=>d.docType==='receipt'?' <span class="badge badge-partial">Receipt</span>':'';
 function actionButtons(d){return `<div class="actions"><button class="btn btn-light btn-sm" onclick="viewInvoice('${d.id}')">Lihat</button>${d.pdfLink?`<a class="btn btn-success btn-sm" href="${escapeHtml(d.pdfLink)}" target="_blank" rel="noopener" style="text-decoration:none">Link</a>`:''}<button class="btn btn-primary btn-sm" onclick="editInvoice('${d.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteInvoice('${d.id}')">Hapus</button></div>`}
 function viewInvoice(id){editInvoice(id);setViewOnly(true);$('editorHeading').textContent='Pratinjau Invoice';fitPreview()}
 function renderDashboard(){
@@ -759,12 +766,12 @@ function renderDashboard(){
   $('statUnpaid').textContent=invoices.filter(x=>x.status!=='paid').length;renderReport();
   const filter=$('dashFilter').value;
   const rows=invoices.filter(x=>filter==='all'||x.status===filter).slice(0,8);
-  $('dashRows').innerHTML=rows.length?rows.map(d=>`<tr><td>${escapeHtml(d.invoiceNo)}</td><td>${dateFmt(d.invoiceDate)}</td><td>${escapeHtml(d.customerName)}</td><td>${escapeHtml(d.createdBy||'-')}</td><td>${rupiah(d.total)}</td><td>${statusBadge(d.status)}</td><td>${actionButtons(d)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Belum ada invoice.</td></tr>';labelCells('dashRows');
+  $('dashRows').innerHTML=rows.length?rows.map(d=>`<tr><td>${escapeHtml(d.invoiceNo)}${docTag(d)}</td><td>${dateFmt(d.invoiceDate)}</td><td>${escapeHtml(d.customerName)}</td><td>${escapeHtml(d.createdBy||'-')}</td><td>${rupiah(d.total)}</td><td>${statusBadge(d.status)}</td><td>${actionButtons(d)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Belum ada invoice.</td></tr>';labelCells('dashRows');
 }
 function renderList(){
   const q=$('searchInvoice').value.toLowerCase().trim(),filter=$('listFilter').value,cr=$('listCreator').value;
   const rows=invoices.filter(d=>(filter==='all'||d.status===filter)&&(cr==='all'||d.createdBy===cr)&&(!q||`${d.invoiceNo} ${d.customerName} ${d.createdBy||''}`.toLowerCase().includes(q)));
-  $('listRows').innerHTML=rows.length?rows.map(d=>`<tr><td><input type="checkbox" aria-label="Lunas" ${d.status==='paid'?'checked':''} onchange="togglePaid('${d.id}',this.checked)"></td><td>${escapeHtml(d.invoiceNo)}</td><td>${dateFmt(d.invoiceDate)}</td><td>${escapeHtml(d.customerName)}</td><td>${escapeHtml(d.createdBy||'-')}</td><td>${dateFmt(d.periodStart)} - ${dateFmt(d.periodEnd)}</td><td>${rupiah(d.total)}</td><td>${rupiah((Number(d.amountPaid)||0)+(Number(d.dp)||0))}</td><td>${statusBadge(d.status)}</td><td>${actionButtons(d)}</td></tr>`).join(''):'<tr><td colspan="10" class="empty">Invoice tidak ditemukan.</td></tr>';labelCells('listRows');
+  $('listRows').innerHTML=rows.length?rows.map(d=>`<tr><td><input type="checkbox" aria-label="Lunas" ${d.status==='paid'?'checked':''} onchange="togglePaid('${d.id}',this.checked)"></td><td>${escapeHtml(d.invoiceNo)}${docTag(d)}</td><td>${dateFmt(d.invoiceDate)}</td><td>${escapeHtml(d.customerName)}</td><td>${escapeHtml(d.createdBy||'-')}</td><td>${dateFmt(d.periodStart)} - ${dateFmt(d.periodEnd)}</td><td>${rupiah(d.total)}</td><td>${rupiah((Number(d.amountPaid)||0)+(Number(d.dp)||0))}</td><td>${statusBadge(d.status)}</td><td>${actionButtons(d)}</td></tr>`).join(''):'<tr><td colspan="10" class="empty">Invoice tidak ditemukan.</td></tr>';labelCells('listRows');
 }
 const labelIds={billTo:'lblBillTo',custName:'lblCustName',custAddress:'lblCustAddress',custContact:'lblCustContact',custPO:'lblCustPO',infoTitle:'lblInfoTitle',infoNo:'lblInfoNo',infoDate:'lblInfoDate',infoPO:'lblInfoPO',notes:'lblNotes',dp:'lblDP'};
 function fillSettings(){
@@ -1012,7 +1019,7 @@ async function initViewer(){
     const data=snap.data();
     settings=mergeSettings(data.settings);invoices=[data.invoice];
     fillCreators();applyInvoiceDisplay();editInvoice(data.invoice.id);setViewOnly(true);
-    document.title='Invoice '+(data.invoice.invoiceNo||'');$('viewerMsg').style.display='none';
+    document.title=(data.invoice.docType==='receipt'?'Receipt ':'Invoice ')+(data.invoice.invoiceNo||'');$('viewerMsg').style.display='none';
   }catch(e){console.error(e);show('Link invoice tidak valid atau tidak dapat dibuka.')}
 }
 
