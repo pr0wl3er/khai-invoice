@@ -160,39 +160,37 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
 }
 /* ===== Receipt ===== */
 .receipt-paper{background:#fff;width:210mm;min-height:297mm;margin:0;padding:var(--pm,12.7mm);box-shadow:0 4px 18px #0002;color:#111;font-size:11px;line-height:1.45;transform-origin:top left}
-.receipt-paper,.receipt-paper *{font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.receipt-paper,.receipt-paper *{font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 .rc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-top:6px}
-.rc-title{font-size:26px;font-weight:700;line-height:1.1;margin:6px 0 10px}.rc-title .a{color:#1a4f9f}.rc-title .b{color:#2f7bd9}
+.rc-title{font-size:26px;font-weight:700;line-height:1.1;margin:6px 0 10px;text-transform:uppercase}.rc-title .a{color:#1a4f9f}.rc-title .b{color:#2f7bd9}
 .rc-company{font-size:15px;font-weight:700;color:#111;margin-bottom:5px}
 .rc-cinfo{font-size:9.5px;line-height:1.7;color:#222}
 .rc-logo{width:112px;height:112px;object-fit:contain;flex:none}
-.rc-dbl{border-top:2px solid #1f4e9c;border-bottom:1px solid #1f4e9c;height:4px;margin:8px 0 18px}
+.rc-dbl{border-top:3px solid var(--primary);height:0;margin:12px 0 17px}
 .rc-meta{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:16px}
 .rc-bill{display:grid;grid-template-columns:96px 1fr;gap:4px;font-size:10px}
 .rc-lbl{font-weight:700}
 .rc-cust{font-weight:700}.rc-addr{color:#2f6fd0;white-space:pre-line;font-size:9.5px;line-height:1.5;margin-top:3px}
 .rc-info{display:grid;grid-template-columns:100px 1fr;row-gap:12px;font-size:10px;align-content:start}
 .rc-info .v{text-align:right}.rc-info .l{font-weight:700}
-.rc-table{width:100%;border-collapse:collapse;border:1px solid #2b5aa8;font-size:10px;table-layout:fixed}
-.rc-table th{font-weight:700;text-align:center;padding:4px 6px;border-bottom:1px solid #2b5aa8;border-left:1px solid #2b5aa8}
-.rc-table th:first-child{text-align:left;border-left:0}
-.rc-table td{padding:3px 6px;height:18px;border-left:1px solid #2b5aa8;vertical-align:top}
-.rc-table td:first-child{border-left:0;word-break:break-word}
-.rc-table tbody tr:nth-child(odd){background:#e9f1fb}
+.rc-table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed;margin:12px 0}
+.rc-table th{background:var(--primary);color:#fff;font-weight:700;text-align:center;padding:8px 7px;border:1px solid var(--primary);font-size:10px}
+.rc-table th:first-child{text-align:left}
+.rc-table td{padding:7px;height:18px;border:1px solid #94a3b8;vertical-align:top;font-size:10px}
+.rc-table td:first-child{word-break:break-word}
 .rc-table .n{text-align:right}.rc-table .c{text-align:center}
 .rc-table col.q{width:62px}.rc-table col.p{width:112px}.rc-table col.m{width:112px}
 .rc-sum{width:48%;margin-left:auto;border-collapse:collapse;font-size:10px;margin-top:5px}
 .rc-sum td{padding:2px 6px;font-weight:700}.rc-sum td.s{width:14px;padding:2px 0;text-align:center}.rc-sum td.v{text-align:right;white-space:nowrap}
 .rc-sum tr.minor td{font-weight:400}
 .rc-sum tr.tot td{padding-top:4px}
-.rc-lines{border-top:1px solid #1f4e9c;border-bottom:2px solid #1f4e9c;height:4px;margin:4px 0 18px}
+.rc-lines{border-top:3px solid var(--primary);height:0;margin:10px 0 18px}
 .rc-terb{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:0;margin-bottom:18px;font-size:10px}
-.rc-terb .box{background:#f1f1f1;padding:4px 7px;font-family:'Courier New',Courier,monospace;font-style:italic;font-size:10px}
-.rc-terb .box,.rc-terb .box *{font-family:'Courier New',Courier,monospace}
+.rc-terb .box{background:#f1f1f1;padding:4px 7px;font-style:italic;font-size:10px}
 .rc-bottom{display:grid;grid-template-columns:1fr 210px;gap:20px;font-size:10px}
 .rc-pay{display:grid;grid-template-columns:96px 1fr;row-gap:3px;align-content:start}
 .rc-pay .l{font-weight:700}
-.rc-thanks{margin-top:14px;line-height:1.6;font-size:9.5px;grid-column:1/-1}
+.rc-thanks{margin-top:14px;line-height:1.6;font-size:9.5px;grid-column:1/-1}.rc-thanks .thanks-img{display:block;max-height:46px;max-width:170px;object-fit:contain;margin-bottom:4px}
 .rc-sign{text-align:center;display:flex;flex-direction:column;align-items:center}
 .rc-sign .sg{min-height:70px;width:100%;display:flex;align-items:center;justify-content:center}.rc-sign img{max-height:100px;max-width:200px;object-fit:contain}
 .rc-sign .nm{font-weight:700}
@@ -379,7 +377,7 @@ html.viewer #viewerMsg{display:block}
   <div id="receiptPaper" class="receipt-paper"><div id="rcInner">
     <div class="rc-head">
       <div>
-        <div class="rc-title"><span class="a">Payment</span> <span class="b">Receipt</span></div>
+        <div class="rc-title"><span class="a">PAYMENT</span> <span class="b">RECEIPT</span></div>
         <div class="rc-company" id="rcCompany"></div>
         <div class="rc-cinfo" id="rcCompanyInfo"></div>
       </div>
@@ -403,7 +401,7 @@ html.viewer #viewerMsg{display:block}
         <div class="l">Notes</div><div id="rcNotes"></div>
       </div>
       <div class="rc-sign"><div>Signature</div><div class="sg"><img id="rcSignature" alt="Signature" style="display:none"></div><div class="nm" id="rcSigner"></div><div id="rcSignerTitle"></div></div>
-      <div class="rc-thanks" id="rcThanks"></div>
+      <div class="rc-thanks"><img class="thanks-img" id="rcThanksImg" src="images/thankyou.png" alt="Thank you" onerror="this.style.display='none'"><div id="rcThanks"></div></div>
     </div>
   </div></div>
   </div>
@@ -1150,6 +1148,7 @@ function renderReceipt(d){
   $('rcBank').textContent=d.payBank||(s.banks&&s.banks[0]&&s.banks[0].name)||'-';
   $('rcNotes').textContent=d.receiptNotes||'';
   const contact=[(s.contactEmail||'').split('|')[0].trim(),(s.contactPhone||'').split('|')[0].trim()].filter(Boolean).join(' or ');
+  setImg('rcThanksImg',s.thankImg,'images/thankyou.png');
   $('rcThanks').innerHTML=[s.thank1,s.thank2,contact?'For inquiries or future bookings, please contact us at:<br>'+escapeHtml(contact):''].filter(Boolean).map(x=>x.includes('<br>')?x:escapeHtml(x)).join('<br>');
   const g=$('rcSignature');if(s.signature){g.src=s.signature;g.style.display='';g.style.maxHeight=Math.min(160,Math.max(30,Number(s.signHeight)||90))+'px'}else{g.removeAttribute('src');g.style.display='none'}
   $('rcSigner').textContent=s.signer||s.company||'';$('rcSignerTitle').textContent=s.signerTitle||'';
