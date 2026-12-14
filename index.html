@@ -170,7 +170,7 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
 .rc-logo{width:112px;height:112px;object-fit:contain;flex:none}
 .rc-dbl{border-top:3px solid var(--primary);height:0;margin:12px 0 17px}
 .rc-meta{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:16px}
-.rc-bill{display:grid;grid-template-columns:96px 1fr;gap:4px;font-size:10px}
+.rc-bill{display:block;font-size:10px}.rc-bill .rc-lbl{margin-bottom:5px}
 .rc-lbl{font-weight:700}
 .rc-cust{font-weight:700}.rc-addr{color:#2f6fd0;white-space:pre-line;font-size:9.5px;line-height:1.5;margin-top:3px}
 .rc-info{display:grid;grid-template-columns:100px 1fr;row-gap:12px;font-size:10px;align-content:start}
@@ -181,7 +181,7 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
 .rc-table td{padding:7px;height:18px;border:1px solid #94a3b8;vertical-align:top;font-size:10px}
 .rc-table td:first-child{word-break:break-word}
 .rc-table .n{text-align:right}.rc-table .c{text-align:center}
-.rc-table col.q{width:62px}.rc-table col.p{width:112px}.rc-table col.m{width:112px}
+.rc-table col.d{width:56px}.rc-table col.q{width:56px}.rc-table col.p{width:112px}.rc-table col.m{width:112px}
 .rc-sum{width:48%;margin-left:auto;border-collapse:collapse;font-size:10px;margin-top:5px}
 .rc-sum td{padding:2px 6px;font-weight:700}.rc-sum td.s{width:14px;padding:2px 0;text-align:center}.rc-sum td.v{text-align:right;white-space:nowrap}
 .rc-sum tr.minor td{font-weight:400}
@@ -231,6 +231,24 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
 .rcc-sign .sg{min-height:56px;width:100%;display:flex;align-items:center;justify-content:center;margin:2px 0}.rcc-sign img{max-height:100px;max-width:220px;object-fit:contain}.rcc-sign .nm{font-weight:700}
 .rcc-stamp{position:absolute;left:47%;top:6px;width:16%;pointer-events:none}.rcc-stamp img{width:100%;height:auto;display:block}
 .rc-bottom{position:relative}.rc-stampbox{position:absolute;right:215px;top:-6px;width:110px;pointer-events:none}.rc-stampbox img{width:100%;height:auto;display:block}
+.rcc-head{align-items:center}
+.rcc-co{align-items:center;gap:14px}.rcc-logo{width:84px;height:84px}
+.rcc-name{font-size:20px;color:var(--primary);margin:0 0 5px;letter-spacing:.3px}
+.rcc-info{color:#334155;font-size:9px;line-height:1.6}
+.rcc-mark{align-self:center}.rcc-title{color:var(--primary);font-size:34px;letter-spacing:3px}.rcc-no{color:#334155}
+.rcc-hr{border-top:3px solid var(--primary);margin:12px 0 16px}
+.rcc-who b{color:var(--primary)}
+.rcc-words{border:1px dashed #94a3b8;background:#f1f5f9}
+.rcc-table{border-top:0}
+.rcc-table th,.rcc-table td{padding-left:7px;padding-right:7px}
+.rcc-table th{background:var(--primary);color:#fff;font-weight:700;border-bottom:0;padding-top:6px;padding-bottom:6px}
+.rcc-table td{border-bottom:1px solid #e2e8f0}
+.rcc-table tbody tr:nth-child(even) td{background:#eff6ff}
+.rcc-end{border-top:3px solid var(--primary);margin-top:0}
+.rcc-notes{border:1px dashed #94a3b8}
+.rcc-total td.l{color:var(--primary)}
+.rcc-total td.v{background:#eff6ff;color:var(--primary);font-weight:800;font-size:12px;border-top:2px solid var(--primary);border-bottom:3px double var(--primary);border-left:0}
+.rcc-sign .nm{color:var(--primary)}
 .rc-stat{font-weight:700}.rc-stat.partial{color:#1e40af}.rc-stat.unpaid{color:#b45309}
 html.viewer #openReceiptEditor,html.viewer #openReceiptClassicEditor,html.viewer #tab-receipt{display:none!important}
 html.viewer .navbar,html.viewer .demo-banner,html.viewer #loginOverlay,html.viewer #tab-editor .page-head,html.viewer #tab-editor .notice{display:none!important}
@@ -427,8 +445,8 @@ html.viewer #viewerMsg{display:block}
       <div class="rc-bill"><div class="rc-lbl">Billed To</div><div><div class="rc-cust" id="rcCust"></div><div class="rc-addr" id="rcAddr"></div></div></div>
       <div class="rc-info" id="rcInfo"></div>
     </div>
-    <table class="rc-table"><colgroup><col><col class="q"><col class="p"><col class="m"></colgroup>
-      <thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+    <table class="rc-table"><colgroup><col><col class="d"><col class="q"><col class="p"><col class="m"></colgroup>
+      <thead><tr><th>Description</th><th>Day</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
       <tbody id="rcItems"></tbody></table>
     <table class="rc-sum" id="rcSum"></table>
     <div class="rc-lines"></div>
@@ -1232,7 +1250,7 @@ function renderReceipt(d){
   const stLabel=d.status==='partial'?'Partially Paid':'Unpaid';
   $('rcInfo').innerHTML=`<div class="l">Payment Date</div><div class="v">${escapeHtml(enDateLong(d.payDate||d.invoiceDate))}</div><div class="l">Receipt No</div><div class="v">${escapeHtml(rcNo(d.invoiceNo,false)||'-')}</div><div class="l">Invoice No</div><div class="v">${escapeHtml(d.invoiceNo||'-')}</div>`+(paid?'':`<div class="l">Status</div><div class="v rc-stat ${d.status}">${stLabel}</div>`);
   const items=d.items||[];
-  let rows=items.map(x=>{const q=(x.day??1)*x.qty;return `<tr><td>${escapeHtml(x.description||'-')}</td><td class="c">${numTrim(q)}</td><td class="n">${money2(x.price)}</td><td class="n">${money2(q*x.price)}</td></tr>`}).join('');
+  let rows=items.map(x=>{const dy=x.day??1,qy=x.qty??1,q=dy*qy;return `<tr><td>${escapeHtml(x.description||'-')}</td><td class="c">${numTrim(dy)}</td><td class="c">${numTrim(qy)}</td><td class="n">${money2(x.price)}</td><td class="n">${money2(q*x.price)}</td></tr>`}).join('');
   $('rcItems').innerHTML=rows;
   const total=payable(d),extra=(d.discount>0)||(d.tax>0)||(d.pph>0),sm=[];
   if(extra)sm.push(['Subtotal',money2(d.subtotal),1]);
