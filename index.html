@@ -155,8 +155,9 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
  body.no-fit .invoice-paper{max-height:none!important;overflow:visible!important}
  body.print-receipt #tab-editor{display:none!important}body.print-receipt #tab-receipt{display:block!important}
  body .receipt-paper{transform:none!important;margin:0!important;box-shadow:none!important;padding:0!important;width:100%!important;min-height:0!important;max-height:calc(297mm - 2*var(--pm,12.7mm) - 1.5mm);overflow:hidden;break-inside:avoid}
+ body .receipt-paper.rc-classic{max-height:calc(210mm - 2*var(--pm,12.7mm) - 1.5mm)}
  body.no-fit .receipt-paper{max-height:none!important;overflow:visible!important}
- .rc-table tr,.rc-bottom,.rc-terb{break-inside:avoid;page-break-inside:avoid}
+ .rc-table tr,.rc-bottom,.rc-terb,.rcc-table tr,.rcc-bottom{break-inside:avoid;page-break-inside:avoid}
  .inv-items-table tr,.inv-bottom-grid,.invoice-footer,.terbilang-box,.notes-box,.invoice-summary tr,.bank-item,.signature-box{break-inside:avoid;page-break-inside:avoid}
 }
 /* ===== Receipt ===== */
@@ -195,8 +196,42 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
 .rc-sign{text-align:center;display:flex;flex-direction:column;align-items:center}
 .rc-sign .sg{min-height:70px;width:100%;display:flex;align-items:center;justify-content:center}.rc-sign img{max-height:100px;max-width:200px;object-fit:contain}
 .rc-sign .nm{font-weight:700}
+.rc-seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:#fff}.rc-seg button{border:0;background:#fff;padding:8px 14px;font-weight:650;font-size:13px;cursor:pointer;color:var(--secondary)}.rc-seg button.on{background:var(--primary);color:#fff}
+.rc-hidden{display:none!important}
+.receipt-paper.rc-classic{width:297mm;min-height:210mm;font-size:10px;line-height:1.4}
+.receipt-paper.rc-classic,.receipt-paper.rc-classic *{font-family:Arial,Helvetica,sans-serif}
+.rcc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.rcc-co{display:flex;gap:12px;align-items:flex-start}.rcc-logo{width:88px;height:88px;object-fit:contain;flex:none}
+.rcc-name{font-size:19px;font-weight:700;line-height:1.2;margin:4px 0 6px;text-transform:uppercase}.rcc-info{font-size:9px;line-height:1.6}
+.rcc-mark{text-align:right;align-self:flex-end}.rcc-title{font-size:32px;font-weight:700;line-height:1}.rcc-no{font-size:9px;margin-top:6px}.rcc-no b{margin-right:16px}
+.rcc-hr{border-top:1.5px solid #111;margin:12px 0 14px}
+.rcc-recv{display:grid;grid-template-columns:1fr 1.7fr;gap:22px;margin-bottom:12px}
+.rcc-who{display:grid;grid-template-columns:104px 14px 1fr;row-gap:6px;font-size:9.5px;align-content:start;padding-left:2px}.rcc-who b{font-weight:700}
+.rcc-words,.rcc-words *{font-family:"Courier New",Courier,monospace!important}
+.rcc-words{border:1px dotted #333;background:#ececec;display:flex;align-items:center;justify-content:center;text-align:center;font-style:italic;font-size:11.5px;padding:10px 12px}
+.rcc-table{width:100%;border-collapse:collapse;font-size:9px;table-layout:fixed;border-top:1px solid #222}
+.rcc-table th{padding:4px 4px;font-weight:400;text-transform:uppercase;border-bottom:1px solid #222;text-align:left}
+.rcc-table td{padding:3px 4px;height:17px;vertical-align:middle}
+.rcc-table tbody tr:nth-child(even) td{background:#eef2fb}
+.rcc-table .c{text-align:center}.rcc-table .n{text-align:right}.rcc-table th.c{text-align:center}.rcc-table th.n{text-align:right}
+.rcc-table col.no{width:34px}.rcc-table col.d{width:84px}.rcc-table col.q{width:84px}.rcc-table col.m{width:130px}
+.rcc-end{border-top:1px dotted #222;margin-top:10px}
+.rcc-bottom{position:relative;display:grid;grid-template-columns:1fr 35%;margin-top:16px}
+.rcc-notes{border:1px dotted #222;width:74%;min-height:62px;padding:6px 10px;font-size:9px}.rcc-notes div{white-space:pre-line;margin-top:3px}
+.rcc-pay{margin-top:18px}.rcc-checks{display:flex;gap:20px}
+.rcc-checks label{display:inline-flex;align-items:center;font-weight:700;font-size:9px;cursor:pointer;user-select:none}
+.rcc-checks input{-webkit-appearance:none;appearance:none;width:9px;height:9px;border:1.8px solid #000;border-radius:1px;margin:0 9px 0 0;position:relative;cursor:pointer;background:#fff}
+.rcc-checks input:checked::after{content:'';position:absolute;inset:1px;background:#000}
+.rcc-bank{margin-top:8px;font-size:9.5px;font-weight:700;line-height:1.7}
+.rcc-total{width:100%;border-collapse:separate;border-spacing:0}.rcc-total td{padding:5px 7px;font-size:9px}
+.rcc-total td.l{width:46px;font-weight:700;text-align:right;padding:5px 6px 5px 0;white-space:nowrap}
+.rcc-total td.v{text-align:right;font-weight:600;background:#ececec;border-top:1px solid #222;border-bottom:3px double #222;border-left:1px dotted #555}
+.rcc-rest{text-align:right;font-size:8.5px;margin-top:4px;color:#333}
+.rcc-sign{margin-top:18px;text-align:center;font-size:9px;display:flex;flex-direction:column;align-items:center}
+.rcc-sign .sg{min-height:56px;width:100%;display:flex;align-items:center;justify-content:center;margin:2px 0}.rcc-sign img{max-height:100px;max-width:220px;object-fit:contain}.rcc-sign .nm{font-weight:700}
+.rcc-stamp{position:absolute;left:47%;top:10px;width:15%;aspect-ratio:1;transform:rotate(-22deg);opacity:.82;pointer-events:none}
 .rc-stat{font-weight:700}.rc-stat.partial{color:#1e40af}.rc-stat.unpaid{color:#b45309}
-html.viewer #openReceiptEditor,html.viewer #tab-receipt{display:none!important}
+html.viewer #openReceiptEditor,html.viewer #openReceiptClassicEditor,html.viewer #tab-receipt{display:none!important}
 html.viewer .navbar,html.viewer .demo-banner,html.viewer #loginOverlay,html.viewer #tab-editor .page-head,html.viewer #tab-editor .notice{display:none!important}
 html.viewer body{padding-bottom:0}
 html.viewer .tab-section{display:none}html.viewer #tab-editor.active{display:block}
@@ -326,7 +361,7 @@ html.viewer #viewerMsg{display:block}
     <div>
       <div class="notice no-print" id="imgWarn" style="display:none;background:#fef3c7;color:#92400e"></div>
       <div class="toolbar no-print" style="justify-content:flex-end;margin-bottom:10px">
-        <span class="muted" id="fitNote" style="margin-right:auto"></span><button class="btn btn-light" id="openReceiptEditor">🧾 Lihat Receipt</button><button class="btn btn-secondary" id="printInvoice">🖨 Cetak / Simpan PDF</button>
+        <span class="muted" id="fitNote" style="margin-right:auto"></span><button class="btn btn-light" id="openReceiptEditor">🧾 Lihat Receipt</button><button class="btn btn-light" id="openReceiptClassicEditor">🧾 Receipt Classic</button><button class="btn btn-secondary" id="printInvoice">🖨 Cetak / Simpan PDF</button>
       </div>
       <div class="preview-wrap" id="previewWrap">
       <div id="invoicePreview" class="invoice-paper"><div id="paperInner">
@@ -372,6 +407,7 @@ html.viewer #viewerMsg{display:block}
 <section id="tab-receipt" class="tab-section">
   <div class="page-head no-print"><h2>Receipt</h2><button class="btn btn-light" id="rcBack">← Kembali</button></div>
   <div class="toolbar no-print" style="justify-content:flex-end;margin-bottom:10px">
+    <div class="rc-seg" id="rcStyleSeg"><button type="button" data-st="modern" class="on">Receipt</button><button type="button" data-st="classic">Receipt Classic</button></div>
     <span class="muted" id="rcFitNote" style="margin-right:auto"></span>
     <button class="btn btn-secondary" id="rcPrint">🖨 Cetak / Simpan PDF</button>
   </div>
@@ -404,6 +440,49 @@ html.viewer #viewerMsg{display:block}
       </div>
       <div class="rc-sign"><div>Signature</div><div class="sg"><img id="rcSignature" alt="Signature" style="display:none"></div><div class="nm" id="rcSigner"></div><div id="rcSignerTitle"></div></div>
       <div class="rc-thanks"><img class="thanks-img" id="rcThanksImg" src="images/thankyou.png" alt="Thank you" onerror="this.style.display='none'"><div id="rcThanks"></div></div>
+    </div>
+  </div></div>
+  <div id="receiptClassicPaper" class="receipt-paper rc-classic rc-hidden"><div id="rccInner">
+    <div class="rcc-head">
+      <div class="rcc-co">
+        <img class="rcc-logo" id="rccLogo" alt="Logo" src="images/logointi.png" onerror="this.style.display='none'">
+        <div><div class="rcc-name" id="rccCompany"></div><div class="rcc-info" id="rccCompanyInfo"></div></div>
+      </div>
+      <div class="rcc-mark"><div class="rcc-title">RECEIPT</div><div class="rcc-no"><b>No. Receipt</b><span id="rccNo"></span></div></div>
+    </div>
+    <div class="rcc-hr"></div>
+    <div class="rcc-recv">
+      <div class="rcc-who"><b>Telah terima dari</b><span>:</span><span id="rccFrom"></span><b>Sejumlah Uang</b><span>:</span><span id="rccAmt"></span></div>
+      <div class="rcc-words" id="rccWords"></div>
+    </div>
+    <table class="rcc-table"><colgroup><col class="no"><col><col class="d"><col class="q"><col class="m"></colgroup>
+      <thead><tr><th>No</th><th>Untuk Pembayaran</th><th class="c">Day</th><th class="c">Qty</th><th class="n">Jumlah</th></tr></thead>
+      <tbody id="rccItems"></tbody></table>
+    <div class="rcc-end"></div>
+    <div class="rcc-bottom">
+      <div>
+        <div class="rcc-notes">Notes :<div id="rccNotes"></div></div>
+        <div class="rcc-pay">
+          <div class="rcc-checks"><label><input type="checkbox" id="rccTransfer">Transfer</label><label><input type="checkbox" id="rccCash">Cash</label></div>
+          <div class="rcc-bank" id="rccBank"></div>
+        </div>
+      </div>
+      <div>
+        <table class="rcc-total"><tr><td class="l">TOTAL :</td><td class="v" id="rccTotal"></td></tr></table>
+        <div class="rcc-rest" id="rccRest"></div>
+        <div class="rcc-sign"><div id="rccDate"></div><div class="sg"><img id="rccSignature" alt="Signature" style="display:none"></div><div class="nm" id="rccSigner"></div><div id="rccSignerTitle"></div></div>
+      </div>
+      <svg class="rcc-stamp" id="rccStamp" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-label="Paid">
+        <defs><path id="rccArcTop" d="M 33,100 A 67,67 0 0 1 167,100"/><path id="rccArcBot" d="M 19,100 A 81,81 0 0 0 181,100"/></defs>
+        <g fill="none" stroke="#e0453a"><circle cx="100" cy="100" r="95" stroke-width="5"/><circle cx="100" cy="100" r="88" stroke-width="1.5"/><circle cx="100" cy="100" r="56" stroke-width="2"/></g>
+        <g fill="#e0453a" font-family="Arial,Helvetica,sans-serif" font-weight="700" text-anchor="middle">
+          <text font-size="17" letter-spacing="2"><textPath href="#rccArcTop" startOffset="50%">THANK YOU!</textPath></text>
+          <text font-size="17" letter-spacing="2"><textPath href="#rccArcBot" startOffset="50%">THANK YOU!</textPath></text>
+          <text x="100" y="116" font-size="42" font-weight="900" letter-spacing="2">PAID</text>
+          <text x="27" y="106" font-size="15">★</text><text x="173" y="106" font-size="15">★</text>
+          <text x="100" y="80" font-size="11">★</text><text x="100" y="139" font-size="11">★</text>
+        </g>
+      </svg>
     </div>
   </div></div>
   </div>
@@ -582,19 +661,21 @@ function saveSettingsData(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(set
 function notify(message){alert(message)}
 function setViewOnly(v){$('editorLayout').classList.toggle('view-only',v)}
 /* Skala preview A4 agar pas di layar HP (portrait) */
-let _a4px=0,_pm=12.7;
+let _a4px=0,_pm=12.7,_ori='portrait',rcStyle='modern',rccPick=null;
 function applyPageMargin(){
   const m=Math.min(20,Math.max(5,Number(settings.pageMargin)||12.7));
-  if(m!==_pm||!document.getElementById('pageStyle')){_pm=m;_a4px=0;document.documentElement.style.setProperty('--pm',m+'mm');let s=document.getElementById('pageStyle');if(!s){s=document.createElement('style');s.id='pageStyle';document.head.appendChild(s)}s.textContent='@page{size:A4 portrait;margin:'+m+'mm}'}
+  const ori=(rcStyle==='classic'&&currentTab==='receipt')?'landscape':'portrait';
+  if(m!==_pm||ori!==_ori||!document.getElementById('pageStyle')){_pm=m;_ori=ori;_a4px=0;document.documentElement.style.setProperty('--pm',m+'mm');let s=document.getElementById('pageStyle');if(!s){s=document.createElement('style');s.id='pageStyle';document.head.appendChild(s)}s.textContent='@page{size:A4 '+ori+';margin:'+m+'mm}'}
   document.body.classList.toggle('no-fit',settings.autoFit===false);
 }
-function fitOnePage(pid,nid){
+function a4h(land){const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;height:'+((land?210:297)-2*_pm)+'mm;width:1px';document.body.appendChild(m);const h=m.offsetHeight;m.remove();return h}
+function fitOnePage(pid,nid,land){
   const inner=$(pid||'paperInner');if(!inner)return;
-  if(!_a4px){const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;height:'+(297-2*_pm)+'mm;width:1px';document.body.appendChild(m);_a4px=m.offsetHeight;m.remove()}
+  const full=land?a4h(true):(_a4px||(_a4px=a4h(false)));
   inner.style.zoom=1;
   if(settings.autoFit===false){const n0=$(nid||'fitNote');if(n0)n0.textContent='';return}
   const h=inner.offsetHeight;if(!h)return;
-  const lim=_a4px*0.985,z=h>lim?Math.floor(lim/h*100)/100:1;
+  const lim=full*0.985,z=h>lim?Math.floor(lim/h*100)/100:1;
   inner.style.zoom=z;
   const n=$(nid||'fitNote');if(n)n.textContent=z<1?`Isi otomatis dikecilkan ${Math.round(z*100)}% agar muat 1 halaman A4`+(z<0.6?' — terlalu banyak baris, sebaiknya dipersingkat':''):'';
 }
@@ -849,7 +930,7 @@ function deleteInvoice(id){
   if(!confirm(`Hapus invoice ${d.invoiceNo}? Data yang dihapus tidak dapat dipulihkan kecuali ada backup.`))return;
   invoices=invoices.filter(x=>x.id!==id);saveAll();renderDashboard();renderList();
 }
-function actionButtons(d){return `<div class="actions"><button class="btn btn-light btn-sm" onclick="viewInvoice('${d.id}')">Lihat</button><button class="btn btn-secondary btn-sm" onclick="openReceiptById('${d.id}')">🧾 Receipt</button>${d.pdfLink?`<a class="btn btn-success btn-sm" href="${escapeHtml(d.pdfLink)}" target="_blank" rel="noopener" style="text-decoration:none">Link</a>`:''}<button class="btn btn-primary btn-sm" onclick="editInvoice('${d.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteInvoice('${d.id}')">Hapus</button></div>`}
+function actionButtons(d){return `<div class="actions"><button class="btn btn-light btn-sm" onclick="viewInvoice('${d.id}')">Lihat</button><button class="btn btn-secondary btn-sm" onclick="openReceiptById('${d.id}')">🧾 Receipt</button><button class="btn btn-secondary btn-sm" onclick="openReceiptById('${d.id}','classic')">🧾 Classic</button>${d.pdfLink?`<a class="btn btn-success btn-sm" href="${escapeHtml(d.pdfLink)}" target="_blank" rel="noopener" style="text-decoration:none">Link</a>`:''}<button class="btn btn-primary btn-sm" onclick="editInvoice('${d.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteInvoice('${d.id}')">Hapus</button></div>`}
 function viewInvoice(id){editInvoice(id);setViewOnly(true);$('editorHeading').textContent='Pratinjau Invoice';fitPreview()}
 function renderDashboard(){
   $('statTotal').textContent=invoices.length;
@@ -1170,27 +1251,69 @@ function renderReceipt(d){
   $('rcSigner').textContent=s.signer||s.company||'';$('rcSignerTitle').textContent=s.signerTitle||'';
 }
 function fitReceiptPreview(){
-  fitOnePage('rcInner','rcFitNote');
-  const wrap=$('rcWrap'),p=$('receiptPaper');if(!wrap||!p)return;
+  const cl=rcStyle==='classic';
+  fitOnePage(cl?'rccInner':'rcInner','rcFitNote',cl);
+  const wrap=$('rcWrap'),p=cl?$('receiptClassicPaper'):$('receiptPaper');if(!wrap||!p)return;
   const avail=wrap.clientWidth;if(!avail)return;
   p.style.transform='none';p.style.marginLeft='0';
   const w=p.offsetWidth,sc=Math.min(1,avail/w);
   if(sc<1)p.style.transform=`scale(${sc})`;else p.style.marginLeft=Math.max(0,(avail-w)/2)+'px';
   wrap.style.height=(p.offsetHeight*sc)+'px';
 }
-function openReceipt(d,back){receiptInv=d;receiptBack=back||'list';renderReceipt(d);switchTab('receipt')}
-function openReceiptById(id){const d=invoices.find(x=>x.id===id);if(!d)return;openReceipt(d,currentTab==='dashboard'?'dashboard':'list')}
-$('openReceiptEditor').addEventListener('click',()=>{const d=getFormData();if(!d.customerName){notify('Isi nama customer terlebih dahulu.');$('customerName').focus();return}openReceipt(d,'editor')});
+function openReceipt(d,back,st){receiptInv=d;receiptBack=back||'list';rccPick=null;renderReceipt(d);renderReceiptClassic(d);setRcStyle(st||'modern');switchTab('receipt')}
+function openReceiptById(id,st){const d=invoices.find(x=>x.id===id);if(!d)return;openReceipt(d,currentTab==='dashboard'?'dashboard':'list',st)}
+function openReceiptFromEditor(st){const d=getFormData();if(!d.customerName){notify('Isi nama customer terlebih dahulu.');$('customerName').focus();return}openReceipt(d,'editor',st)}
+$('openReceiptEditor').addEventListener('click',()=>openReceiptFromEditor('modern'));
+$('openReceiptClassicEditor').addEventListener('click',()=>openReceiptFromEditor('classic'));
 $('rcBack').addEventListener('click',()=>switchTab(receiptBack));
 $('rcPrint').addEventListener('click',()=>window.print());
-['rcLogo','rcSignature'].forEach(id=>$(id).addEventListener('load',()=>{if(currentTab==='receipt')fitReceiptPreview()}));
+['rcLogo','rcSignature','rccLogo','rccSignature'].forEach(id=>$(id).addEventListener('load',()=>{if(currentTab==='receipt')fitReceiptPreview()}));
 window.addEventListener('resize',()=>{if(currentTab==='receipt')fitReceiptPreview()});
+/* ===== Receipt Classic (A4 landscape) ===== */
+function setRcStyle(st){
+  rcStyle=st==='classic'?'classic':'modern';
+  $('receiptPaper').classList.toggle('rc-hidden',rcStyle==='classic');
+  $('receiptClassicPaper').classList.toggle('rc-hidden',rcStyle!=='classic');
+  document.querySelectorAll('#rcStyleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.st===rcStyle));
+  applyPageMargin();if(currentTab==='receipt')fitReceiptPreview();
+}
+document.querySelectorAll('#rcStyleSeg button').forEach(b=>b.addEventListener('click',()=>setRcStyle(b.dataset.st)));
+['rccTransfer','rccCash'].forEach(id=>$(id).addEventListener('change',()=>{rccPick={t:$('rccTransfer').checked,c:$('rccCash').checked}}));
+function renderReceiptClassic(d){
+  const s=settings,paid=d.status==='paid',part=d.status==='partial';
+  const amt=part?paidAmt(d):payable(d);
+  applyPageMargin();
+  $('rccCompany').textContent=s.company||'';
+  const web=(s.website||'').trim(),mail=(s.email||'').trim();
+  const mailLine=[rcLine('E-mail',mail),(web&&!mail.includes(web))?('Website : '+web.replace(/^\s*website\s*:?\s*/i,'')):''].filter(Boolean).join(' | ');
+  $('rccCompanyInfo').innerHTML=[escapeHtml(s.address||''),escapeHtml(rcLine('Phone',s.phone)),escapeHtml(mailLine)].filter(Boolean).join('<br>');
+  setImg('rccLogo',s.logoCompany,'images/logointi.png');
+  $('rccNo').textContent=d.invoiceNo||'-';
+  $('rccFrom').textContent=d.customerName||'-';
+  $('rccAmt').textContent='Rp.'+money2(amt);
+  $('rccWords').textContent=titleCase(getWords(amt));
+  const rows=(d.items||[]).map((x,i)=>{const dy=x.day??1,q=x.qty??1;return `<tr><td>${i+1}</td><td style="white-space:normal;word-break:break-word">${escapeHtml(x.description||'-')}</td><td class="c">${numTrim(dy)}</td><td class="c">${numTrim(q)}</td><td class="n">${money2(dy*q*(Number(x.price)||0))}</td></tr>`});
+  while(rows.length<7)rows.push('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>');
+  $('rccItems').innerHTML=rows.join('');
+  $('rccNotes').textContent=d.receiptNotes||'';
+  const pm=d.payMethod||'',pick=rccPick||{t:/transfer|\btf\b/i.test(pm),c:/cash|tunai/i.test(pm)};
+  $('rccTransfer').checked=!!pick.t;$('rccCash').checked=!!pick.c;
+  const banks=s.banks||[],b=banks.find(x=>x.name&&x.name===d.payBank)||banks[0];
+  $('rccBank').innerHTML=b&&(b.accountNo||b.name)?`<div>${escapeHtml(b.accountNo||'')}</div><div>${escapeHtml((b.name||'')+(b.accountName?' a/n '+b.accountName:''))}</div>`:'';
+  $('rccTotal').textContent='Rp.'+money2(amt);
+  $('rccRest').textContent=part?`Total invoice Rp.${money2(payable(d))} · Sisa Rp.${money2(unpaidAmt(d))}`:'';
+  const city=(s.city||'').trim(),dt=enDateLong(d.payDate||d.invoiceDate);
+  $('rccDate').innerHTML=s.showSignDate===false?(city?`<b>${escapeHtml(city)}</b>`:''):`${city?`<b>${escapeHtml(city)},</b> `:''}${escapeHtml(dt)}`;
+  const g=$('rccSignature');if(s.signature){g.src=s.signature;g.style.display='';g.style.maxHeight=Math.min(160,Math.max(30,Number(s.signHeight)||90))+'px'}else{g.removeAttribute('src');g.style.display='none'}
+  $('rccSigner').textContent=s.signer||s.company||'';$('rccSignerTitle').textContent=s.signerTitle||'';
+  $('rccStamp').style.display=paid?'':'none';
+}
 let _title0=null;
 window.addEventListener('beforeprint',()=>{
   if(currentTab!=='receipt'||!receiptInv)return;
   document.body.classList.add('print-receipt');_title0=document.title;
   document.title='Receipt '+(receiptInv.invoiceNo||'').replace(/[\\\/:*?"<>|]+/g,'-');
-  applyPageMargin();fitOnePage('rcInner','rcFitNote');
+  applyPageMargin();fitOnePage(rcStyle==='classic'?'rccInner':'rcInner','rcFitNote',rcStyle==='classic');
 });
 window.addEventListener('afterprint',()=>{
   if(!document.body.classList.contains('print-receipt'))return;
