@@ -588,6 +588,9 @@ html.viewer #viewerMsg{display:block}
     </div>
     <div class="form-row">
       <div class="form-group"><label>Judul Receipt Classic (mis. KWITANSI atau Receipt)</label><input id="setRcTitle" class="form-control" placeholder="KWITANSI"></div>
+      <div class="form-group"><label>Awalan Nomor Receipt Classic (mis. KW → KW-DEC-2165)</label><input id="setRcPrefix" class="form-control" placeholder="KW"></div>
+    </div>
+    <div class="form-row">
       <div class="form-group"><label>Path Gambar Stempel PAID</label><input id="setPaidImg" class="form-control" value="images/paidd.png"></div>
     </div>
     <p class="muted">Letakkan file logo/banner di folder images pada repository GitHub. Nama file harus sesuai dengan path di atas.</p>
@@ -634,7 +637,7 @@ const defaultSettings={company:'PT. KHAI MAHENIA TRANS',address:'',phone:'',emai
   headers:{no:'No',desc:'Description',day:'Day',qty:'Qty',price:'Harga Satuan',amount:'Jumlah'},
   labels:{billTo:'Ditagih kepada',custName:'Nama',custAddress:'Alamat',custContact:'Telepon / Email',custPO:'Nomor PO',infoTitle:'Informasi Tagihan',infoNo:'No Invoice',infoDate:'Date',infoPO:'No PO',notes:'Catatan',dp:'Down Payment (DP)'},
   signature:'',signHeight:90,pageMargin:12.7,autoFit:true,showInfoPO:true,showCustAddress:true,showNotes:true,website:'www.khaitrans.com',thankImg:'images/thankyou.png',thank1:'Thankyou for Choosing PT. Khai Mahenia Trans',thank2:'We Look Forward to Serving you again.',contactTitle:'Our Contact Info',contactPhone:'+62 812-8786-1770 | +62 817-6094-007',contactEmail:'khairentcar@gmail.com | www.khaitrans.com',columns:{day:true,qty:true},summary:{subtotal:true,dp:true,discount:true,dpp:true,tax:true,total:true,pph:true,net:true,paid:true,remaining:true},
-  wordsLanguage:'id',logoCompany:'images/logointi.png',bannerTop:'images/banneratas.png',rcTitle:'KWITANSI',paidImg:'images/paidd.png'};
+  wordsLanguage:'id',logoCompany:'images/logointi.png',bannerTop:'images/banneratas.png',rcTitle:'KWITANSI',rcPrefix:'KW',paidImg:'images/paidd.png'};
 function mergeSettings(s){
   s=s||{};
   const m={...defaultSettings,...s};
@@ -967,7 +970,7 @@ function fillSettings(){
   $('showInfoPO').checked=settings.showInfoPO!==false;$('showCustAddress').checked=settings.showCustAddress!==false;$('showNotes').checked=settings.showNotes!==false;$('showCreator').checked=settings.showCreator===true;$('setThankImg').value=settings.thankImg;$('setThank1').value=settings.thank1;$('setThank2').value=settings.thank2;$('setContactTitle').value=settings.contactTitle;$('setContactPhone').value=settings.contactPhone;$('setContactEmail').value=settings.contactEmail;
   $('showDay').checked=c.day!==false;$('showQty').checked=c.qty!==false;
   Object.keys(sm).forEach(k=>{const el=$('show'+k[0].toUpperCase()+k.slice(1));if(el)el.checked=sm[k]!==false});
-  $('wordsLanguage').value=settings.wordsLanguage||'id';$('setPageMargin').value=settings.pageMargin||12.7;$('setAutoFit').checked=settings.autoFit!==false;$('logoPath').value=settings.logoCompany||'images/logointi.png';$('setRcTitle').value=settings.rcTitle||'KWITANSI';$('setPaidImg').value=settings.paidImg||'images/paidd.png';$('bannerTopPath').value=settings.bannerTop||'images/banneratas.png';
+  $('wordsLanguage').value=settings.wordsLanguage||'id';$('setPageMargin').value=settings.pageMargin||12.7;$('setAutoFit').checked=settings.autoFit!==false;$('logoPath').value=settings.logoCompany||'images/logointi.png';$('setRcTitle').value=settings.rcTitle||'KWITANSI';$('setRcPrefix').value=settings.rcPrefix||'KW';$('setPaidImg').value=settings.paidImg||'images/paidd.png';$('bannerTopPath').value=settings.bannerTop||'images/banneratas.png';
 }
 $('saveSettings').addEventListener('click',()=>{
   const banks=[1,2].map(n=>({name:$('setBank'+n+'Name').value.trim(),accountName:$('setBank'+n+'Acc').value.trim(),accountNo:$('setBank'+n+'No').value.trim(),logo:$('setBank'+n+'Logo').value.trim(),swift:$('setBank'+n+'Swift').value.trim(),currency:$('setBank'+n+'Cur').value.trim()}));
@@ -978,7 +981,7 @@ $('saveInvoiceDisplay').addEventListener('click',()=>{
   const headers={};['no','desc','day','qty','price','amount'].forEach(k=>headers[k]=$('head'+k[0].toUpperCase()+k.slice(1)).value.trim()||defaultSettings.headers[k]);
   const summary={};['subtotal','dp','discount','dpp','tax','total','pph','net','paid','remaining'].forEach(k=>summary[k]=$('show'+k[0].toUpperCase()+k.slice(1)).checked);
   const labels={};Object.keys(labelIds).forEach(k=>labels[k]=$(labelIds[k]).value.trim()||defaultSettings.labels[k]);
-  settings={...settings,headers,labels,showInfoPO:$('showInfoPO').checked,showCustAddress:$('showCustAddress').checked,showNotes:$('showNotes').checked,showCreator:$('showCreator').checked,thankImg:$('setThankImg').value.trim()||'images/thankyou.png',thank1:$('setThank1').value.trim(),thank2:$('setThank2').value.trim(),contactTitle:$('setContactTitle').value.trim(),contactPhone:$('setContactPhone').value.trim(),contactEmail:$('setContactEmail').value.trim(),columns:{day:$('showDay').checked,qty:$('showQty').checked},summary,pageMargin:Math.min(20,Math.max(5,Number($('setPageMargin').value)||12.7)),autoFit:$('setAutoFit').checked,wordsLanguage:$('wordsLanguage').value,logoCompany:$('logoPath').value.trim()||'images/logointi.png',rcTitle:$('setRcTitle').value.trim()||'KWITANSI',paidImg:$('setPaidImg').value.trim()||'images/paidd.png',bannerTop:$('bannerTopPath').value.trim()||'images/banneratas.png'};
+  settings={...settings,headers,labels,showInfoPO:$('showInfoPO').checked,showCustAddress:$('showCustAddress').checked,showNotes:$('showNotes').checked,showCreator:$('showCreator').checked,thankImg:$('setThankImg').value.trim()||'images/thankyou.png',thank1:$('setThank1').value.trim(),thank2:$('setThank2').value.trim(),contactTitle:$('setContactTitle').value.trim(),contactPhone:$('setContactPhone').value.trim(),contactEmail:$('setContactEmail').value.trim(),columns:{day:$('showDay').checked,qty:$('showQty').checked},summary,pageMargin:Math.min(20,Math.max(5,Number($('setPageMargin').value)||12.7)),autoFit:$('setAutoFit').checked,wordsLanguage:$('wordsLanguage').value,logoCompany:$('logoPath').value.trim()||'images/logointi.png',rcTitle:$('setRcTitle').value.trim()||'KWITANSI',rcPrefix:$('setRcPrefix').value.trim()||'KW',paidImg:$('setPaidImg').value.trim()||'images/paidd.png',bannerTop:$('bannerTopPath').value.trim()||'images/banneratas.png'};
   saveSettingsData();updatePreview();notify('Pengaturan tampilan invoice berhasil disimpan.');
 });
 $('printInvoice').addEventListener('click',()=>{updatePreview();window.print()});
@@ -1212,6 +1215,9 @@ const money2=v=>(Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,m
 const numTrim=v=>String(Math.round((Number(v)||0)*100)/100);
 const enDateLong=v=>{if(!v)return '-';const d=new Date(v+'T00:00:00');return isNaN(d)?'-':d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})};
 const titleCase=s=>String(s).replace(/\S+/g,w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase());
+/* Nomor receipt/kwitansi diturunkan dari nomor invoice: INV-DEC-2165 -> RECEIPT-DEC-2165 / KWITANSI-DEC-2165 */
+function rcPrefix(cl){return cl?(((settings.rcPrefix||'').trim()||'KW').toUpperCase().replace(/\s+/g,'-')):'RECEIPT'}
+function rcNo(no,cl){no=(no||'').trim();return /^INV-/i.test(no)?rcPrefix(cl)+'-'+no.slice(4):no}
 function rcLine(label,v){v=(v||'').trim();if(!v)return '';return new RegExp('^\\s*'+label,'i').test(v)?v:label+' : '+v}
 function renderReceipt(d){
   const s=settings,paid=d.status==='paid';
@@ -1224,7 +1230,7 @@ function renderReceipt(d){
   $('rcCust').textContent=d.customerName||'-';
   $('rcAddr').textContent=[d.customerAddress,d.customerContact].filter(Boolean).join('\n');
   const stLabel=d.status==='partial'?'Partially Paid':'Unpaid';
-  $('rcInfo').innerHTML=`<div class="l">Payment Date</div><div class="v">${escapeHtml(enDateLong(d.payDate||d.invoiceDate))}</div><div class="l">Invoice No</div><div class="v">${escapeHtml(d.invoiceNo||'-')}</div>`+(paid?'':`<div class="l">Status</div><div class="v rc-stat ${d.status}">${stLabel}</div>`);
+  $('rcInfo').innerHTML=`<div class="l">Payment Date</div><div class="v">${escapeHtml(enDateLong(d.payDate||d.invoiceDate))}</div><div class="l">Receipt No</div><div class="v">${escapeHtml(rcNo(d.invoiceNo,false)||'-')}</div><div class="l">Invoice No</div><div class="v">${escapeHtml(d.invoiceNo||'-')}</div>`+(paid?'':`<div class="l">Status</div><div class="v rc-stat ${d.status}">${stLabel}</div>`);
   const items=d.items||[];
   let rows=items.map(x=>{const q=(x.day??1)*x.qty;return `<tr><td>${escapeHtml(x.description||'-')}</td><td class="c">${numTrim(q)}</td><td class="n">${money2(x.price)}</td><td class="n">${money2(q*x.price)}</td></tr>`}).join('');
   $('rcItems').innerHTML=rows;
@@ -1286,7 +1292,7 @@ function renderReceiptClassic(d){
   $('rccCompanyInfo').innerHTML=[escapeHtml(s.address||''),escapeHtml(rcLine('Phone',s.phone)),escapeHtml(mailLine)].filter(Boolean).join('<br>');
   setImg('rccLogo',s.logoCompany,'images/logointi.png');
   const ttl=(s.rcTitle||'').trim()||'KWITANSI';$('rccTitle').textContent=ttl.toUpperCase();$('rccNoLbl').textContent='No. '+titleCase(ttl);
-  $('rccNo').textContent=d.invoiceNo||'-';
+  $('rccNo').textContent=rcNo(d.invoiceNo,true)||'-';
   $('rccFrom').textContent=d.customerName||'-';
   $('rccAmt').textContent='Rp.'+money2(amt);
   $('rccWords').textContent=titleCase(getWords(amt));
@@ -1310,7 +1316,7 @@ let _title0=null;
 window.addEventListener('beforeprint',()=>{
   if(currentTab!=='receipt'||!receiptInv)return;
   document.body.classList.add('print-receipt');_title0=document.title;
-  document.title=(rcStyle==='classic'?titleCase((settings.rcTitle||'').trim()||'Kwitansi'):'Receipt')+' '+(receiptInv.invoiceNo||'').replace(/[\\\/:*?"<>|]+/g,'-');
+  document.title=rcNo(receiptInv.invoiceNo,rcStyle==='classic').replace(/[\\\/:*?"<>|]+/g,'-');
   applyPageMargin();fitOnePage(rcStyle==='classic'?'rccInner':'rcInner','rcFitNote',rcStyle==='classic');
 });
 window.addEventListener('afterprint',()=>{
