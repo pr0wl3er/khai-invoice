@@ -448,7 +448,7 @@ html.viewer #viewerMsg{display:block}
         <img class="rcc-logo" id="rccLogo" alt="Logo" src="images/logointi.png" onerror="this.style.display='none'">
         <div><div class="rcc-name" id="rccCompany"></div><div class="rcc-info" id="rccCompanyInfo"></div></div>
       </div>
-      <div class="rcc-mark"><div class="rcc-title">RECEIPT</div><div class="rcc-no"><b>No. Receipt</b><span id="rccNo"></span></div></div>
+      <div class="rcc-mark"><div class="rcc-title">KWITANSI</div><div class="rcc-no"><b>No. Kwitansi</b><span id="rccNo"></span></div></div>
     </div>
     <div class="rcc-hr"></div>
     <div class="rcc-recv">
@@ -1312,7 +1312,7 @@ let _title0=null;
 window.addEventListener('beforeprint',()=>{
   if(currentTab!=='receipt'||!receiptInv)return;
   document.body.classList.add('print-receipt');_title0=document.title;
-  document.title='Receipt '+(receiptInv.invoiceNo||'').replace(/[\\\/:*?"<>|]+/g,'-');
+  document.title=(rcStyle==='classic'?'Kwitansi ':'Receipt ')+(receiptInv.invoiceNo||'').replace(/[\\\/:*?"<>|]+/g,'-');
   applyPageMargin();fitOnePage(rcStyle==='classic'?'rccInner':'rcInner','rcFitNote',rcStyle==='classic');
 });
 window.addEventListener('afterprint',()=>{
