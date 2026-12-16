@@ -1355,5 +1355,35 @@ if(VIEW_CODE){initViewer()}else{init();initCloud()}
   settings.signature=trimCanvas(c).toDataURL('image/png');settings.signTrimmed=true;saveSettingsData();updateSignThumb();updatePreview();
 }catch(e){}}})();
 </script>
+<style>
+.rc-payinfo{grid-column:1/-1;margin-top:14px;font-weight:400;text-align:left}
+.rc-payinfo h4{margin:0 0 6px;color:var(--primary);font-size:11px}
+.rc-payinfo .bank-item{margin-bottom:8px}
+.rc-payinfo .bank-logo{height:22px}
+.rcc-bank.rc-payinfo{margin-top:12px;line-height:1.5}
+</style>
+<script>
+/* Payment Information pada Receipt dan Receipt Classic */
+(()=>{
+const payInfo=()=>'<h4>PAYMENT INFORMATION</h4>'+settings.banks
+  .filter(b=>b.name||b.accountNo)
+  .map(b=>`<div class="bank-item"><div class="bank-name">${b.logo?`<img class="bank-logo" src="${escapeHtml(b.logo)}" alt="" onerror="this.style.display='none'">`:''}<strong>${escapeHtml(b.name)}</strong></div><table class="bank-table">${metaRows([['Account Number',b.accountNo],['Account Name',b.accountName],['Swift Code',b.swift],['Currency',b.currency]].filter(r=>r[1]))}</table></div>`)
+  .join('');
+const modern=renderReceipt;
+renderReceipt=d=>{
+  modern(d);
+  let box=$('rcPayInfo');
+  if(!box){box=document.createElement('div');box.id='rcPayInfo';box.className='rc-payinfo';document.querySelector('#receiptPaper .rc-pay').appendChild(box)}
+  box.innerHTML=payInfo();
+};
+const classic=renderReceiptClassic;
+renderReceiptClassic=d=>{
+  classic(d);
+  $('rccBank').classList.add('rc-payinfo');
+  $('rccBank').innerHTML=payInfo();
+};
+$('rcWrap').addEventListener('load',()=>{if(currentTab==='receipt')fitReceiptPreview()},true);
+})();
+</script>
 </body>
 </html>
