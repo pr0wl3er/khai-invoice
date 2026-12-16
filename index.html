@@ -277,6 +277,9 @@ html.viewer #viewerMsg{display:block}
 #tab-editor .items-editor td:nth-child(-n+4)::before{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
 #tab-editor .items-editor td:nth-child(1)::before{content:'Deskripsi'}#tab-editor .items-editor td:nth-child(2)::before{content:'Day'}#tab-editor .items-editor td:nth-child(3)::before{content:'Qty'}#tab-editor .items-editor td:nth-child(4)::before{content:'Harga satuan'}
 #tab-editor .items-editor td:nth-child(5)::before{content:'Jumlah: ';font-weight:400;color:var(--muted)}
+/* Amount Due jadi fokus utama */
+.invoice-summary #sumRowTotal td,.invoice-summary #sumRowNet td{background:none;color:#111;font-size:11.5px;font-weight:700;border-top:1px solid #94a3b8}
+.invoice-summary #sumRowRemaining td{background:var(--primary);color:#fff;font-size:15px;font-weight:800;padding:9px 7px;border:0}
 </style>
 </head>
 <body>
@@ -436,13 +439,13 @@ html.viewer #viewerMsg{display:block}
         <table class="inv-items-table"><thead><tr><th id="pvHeadNo">No</th><th id="pvHeadDesc">Description</th><th id="pvHeadDay">Day</th><th id="pvHeadQty">Qty</th><th id="pvHeadPrice">Harga Satuan</th><th id="pvHeadAmount">Jumlah</th></tr></thead><tbody id="pvItems"><tr><td colspan="6" class="text-center">Belum ada rincian</td></tr></tbody></table>
         <table class="invoice-summary">
           <tr id="sumRowSubtotal"><td>Subtotal</td><td class="text-right" id="pvSubtotal">Rp0</td></tr>
-          <tr id="sumRowDp"><td id="pvDpLabel">Down Payment (DP)</td><td class="text-right" id="pvDp">-Rp0</td></tr>
           <tr id="sumRowDiscount"><td>Diskon</td><td class="text-right" id="pvDiscount">Rp0</td></tr>
           <tr id="sumRowDpp"><td>Dasar Pengenaan Pajak</td><td class="text-right" id="pvDpp">Rp0</td></tr>
           <tr id="sumRowTax"><td>PPN</td><td class="text-right" id="pvTax">Rp0</td></tr>
           <tr id="sumRowTotal"><td>TOTAL</td><td class="text-right" id="pvTotal">Rp0</td></tr>
           <tr id="sumRowPph"><td id="pvPphLabel">PPh Pasal 23</td><td class="text-right" id="pvPph">-Rp0</td></tr>
           <tr id="sumRowNet"><td>Net Total</td><td class="text-right" id="pvNet">Rp0</td></tr>
+          <tr id="sumRowDp"><td id="pvDpLabel">Down Payment (DP)</td><td class="text-right" id="pvDp">-Rp0</td></tr>
           <tr id="sumRowPaid"><td id="pvPaidLabel">Sudah Dibayar</td><td class="text-right" id="pvPaid">Rp0</td></tr>
           <tr id="sumRowRemaining"><td>Amount Due (Net)</td><td class="text-right" id="pvRemaining">Rp0</td></tr>
         </table>
@@ -950,10 +953,10 @@ function updatePreview(){
   $('pvInfo').innerHTML=metaRows([[L.infoNo,d.invoiceNo||'-'],[L.infoDate,dateFmt(d.dueDate)],...(s.showInfoPO!==false?[[L.infoPO,d.poNumber||'-']]:[]),...(s.showCreator&&d.createdBy?[['Dibuat oleh',d.createdBy]]:[])]);
   $('pvItems').innerHTML=d.items.length?d.items.map((x,i)=>`<tr><td class="text-center">${i+1}</td><td>${escapeHtml(x.description||'-')}</td><td class="text-center col-day">${x.day??1}</td><td class="text-center col-qty">${x.qty}</td><td class="text-right">${rupiah(x.price)}</td><td class="text-right">${rupiah((x.day??1)*x.qty*x.price)}</td></tr>`).join(''):'<tr><td colspan="6" class="text-center">Belum ada rincian</td></tr>';
   applyInvoiceDisplay();
-  $('pvSubtotal').textContent=rupiah(d.subtotal);$('pvDiscount').textContent='-'+rupiah(d.discount);$('pvDpp').textContent=rupiah(d.dpp);$('pvTax').textContent=rupiah(d.tax)+` (${d.taxPercent}%)`;$('pvTotal').textContent=rupiah(d.total);$('pvPph').textContent='-'+rupiah(d.pph);$('pvNet').textContent=rupiah(d.net);$('pvPphLabel').textContent=`PPh Pasal 23 (${d.pphPercent}%)`;if(!(d.pphPercent>0)){$('sumRowPph').style.display='none';$('sumRowNet').style.display='none'}$('pvPaid').textContent=rupiah(d.amountPaid);$('pvRemaining').textContent=rupiah(d.remaining);$('pvDpLabel').textContent=L.dp+(d.dpDate?' ('+dateFmt(d.dpDate)+')':'');$('pvDp').textContent='-'+rupiah(d.dp);if(!(d.dp>0))$('sumRowDp').style.display='none';$('pvPaidLabel').textContent=d.dp>0?'Pembayaran Lain (di luar DP)':'Sudah Dibayar';
+  $('pvSubtotal').textContent=rupiah(d.subtotal);$('pvDiscount').textContent='-'+rupiah(d.discount);$('pvDpp').textContent=rupiah(d.dpp);$('pvTax').textContent=rupiah(d.tax)+` (${d.taxPercent}%)`;$('pvTotal').textContent=rupiah(d.total);$('pvPph').textContent='-'+rupiah(d.pph);$('pvNet').textContent=rupiah(d.net);$('pvPphLabel').textContent=`PPh Pasal 23 (${d.pphPercent}%)`;if(!(d.pphPercent>0)){$('sumRowPph').style.display='none';$('sumRowNet').style.display='none'}$('pvPaid').textContent=(d.amountPaid>0?'-':'')+rupiah(d.amountPaid);$('pvRemaining').textContent=rupiah(d.remaining);$('pvDpLabel').textContent=L.dp+(d.dpDate?' ('+dateFmt(d.dpDate)+')':'');$('pvDp').textContent='-'+rupiah(d.dp);if(!(d.dp>0))$('sumRowDp').style.display='none';$('pvPaidLabel').textContent=d.dp>0?'Pembayaran Lain (di luar DP)':'Sudah Dibayar';
   $('pvWords').textContent=getWords(d.total);
   document.querySelectorAll('.sum-extra').forEach(e=>e.remove());
-  d.extras.filter(x=>x.amount>0).forEach(x=>$('sumRowDiscount').insertAdjacentHTML('beforebegin',`<tr class="sum-extra"><td>${escapeHtml(x.name||'Biaya opsional')} (sudah dibayar)</td><td class="text-right">-${rupiah(x.amount)}</td></tr>`));
+  d.extras.filter(x=>x.amount>0).forEach(x=>$('sumRowPaid').insertAdjacentHTML('beforebegin',`<tr class="sum-extra"><td>${escapeHtml(x.name||'Biaya opsional')} (sudah dibayar)</td><td class="text-right">-${rupiah(x.amount)}</td></tr>`));
   if(d.extraPaid>0)$('pvPaidLabel').textContent='Pembayaran Lain';
   document.querySelectorAll('.rp[data-for]').forEach(e=>{const v=Number($(e.dataset.for).value);e.textContent=v>0?rupiah(v):''});
   $('qTotal').textContent=rupiah(d.net);$('qPaid').textContent=rupiah(d.dp+d.extraPaid+d.amountPaid);$('qRest').textContent=rupiah(d.remaining);
