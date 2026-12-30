@@ -200,6 +200,8 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
 .rc-hidden{display:none!important}
 .receipt-paper.rc-classic{width:210mm;min-height:297mm;font-size:10px;line-height:1.4}
 .receipt-paper.rc-classic,.receipt-paper.rc-classic *{font-family:Arial,Helvetica,sans-serif}
+.receipt-paper.rc-classic.land{width:297mm;min-height:210mm}
+@media print{body .receipt-paper.rc-classic.land{max-height:calc(210mm - 2*var(--pm,12.7mm) - 1.5mm)}}
 .rcc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
 .rcc-co{display:flex;gap:12px;align-items:flex-start}.rcc-logo{width:88px;height:88px;object-fit:contain;flex:none}
 .rcc-name{font-size:19px;font-weight:700;line-height:1.2;margin:4px 0 6px;text-transform:uppercase}.rcc-info{font-size:9px;line-height:1.6}
@@ -467,6 +469,7 @@ html.viewer #viewerMsg{display:block}
   <div class="page-head no-print"><h2>Receipt</h2><button class="btn btn-light" id="rcBack">← Kembali</button></div>
   <div class="toolbar no-print" style="justify-content:flex-end;margin-bottom:10px">
     <div class="rc-seg" id="rcStyleSeg"><button type="button" data-st="modern" class="on">Receipt</button><button type="button" data-st="classic">Receipt Classic</button></div>
+    <div class="rc-seg rc-hidden" id="rcOriSeg"><button type="button" data-ori="portrait" class="on">Portrait</button><button type="button" data-ori="landscape">Landscape</button></div>
     <span class="muted" id="rcFitNote" style="margin-right:auto"></span>
     <button class="btn btn-secondary" id="rcPrint">🖨 Cetak / Simpan PDF</button>
   </div>
@@ -718,17 +721,22 @@ function saveSettingsData(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(set
 function notify(message){alert(message)}
 function setViewOnly(v){$('editorLayout').classList.toggle('view-only',v)}
 /* Skala preview A4 agar pas di layar HP (portrait) */
+let rccLand=false;try{rccLand=localStorage.getItem('rccOri')==='landscape'}catch(e){}
 let _a4px=0,_pm=12.7,_ori='portrait',rcStyle='modern',rccPick=null;
 function applyPageMargin(){
   const m=Math.min(20,Math.max(5,Number(settings.pageMargin)||12.7));
-  const ori='portrait';
+  const land=rcStyle==='classic'&&rccLand;
+  const ori=(land&&currentTab==='receipt')?'landscape':'portrait';
+  $('receiptClassicPaper').classList.toggle('land',rccLand);
+  $('rcOriSeg').classList.toggle('rc-hidden',rcStyle!=='classic');
+  document.querySelectorAll('#rcOriSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.ori==='landscape')===rccLand));
   if(m!==_pm||ori!==_ori||!document.getElementById('pageStyle')){_pm=m;_ori=ori;_a4px=0;document.documentElement.style.setProperty('--pm',m+'mm');let s=document.getElementById('pageStyle');if(!s){s=document.createElement('style');s.id='pageStyle';document.head.appendChild(s)}s.textContent='@page{size:A4 '+ori+';margin:'+m+'mm}'}
   document.body.classList.toggle('no-fit',settings.autoFit===false);
 }
 function a4h(land){const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;height:'+((land?210:297)-2*_pm)+'mm;width:1px';document.body.appendChild(m);const h=m.offsetHeight;m.remove();return h}
 function fitOnePage(pid,nid,land){
   const inner=$(pid||'paperInner');if(!inner)return;
-  const full=_a4px||(_a4px=a4h(false));
+  const full=land?a4h(true):(_a4px||(_a4px=a4h(false)));
   inner.style.zoom=1;
   if(settings.autoFit===false){const n0=$(nid||'fitNote');if(n0)n0.textContent='';return}
   const h=inner.offsetHeight;if(!h)return;
@@ -1329,7 +1337,7 @@ function renderReceipt(d){
 }
 function fitReceiptPreview(){
   const cl=rcStyle==='classic';
-  fitOnePage(cl?'rccInner':'rcInner','rcFitNote',cl);
+  fitOnePage(cl?'rccInner':'rcInner','rcFitNote',cl&&rccLand);
   const wrap=$('rcWrap'),p=cl?$('receiptClassicPaper'):$('receiptPaper');if(!wrap||!p)return;
   const avail=wrap.clientWidth;if(!avail)return;
   p.style.transform='none';p.style.marginLeft='0';
@@ -1346,7 +1354,8 @@ $('rcBack').addEventListener('click',()=>switchTab(receiptBack));
 $('rcPrint').addEventListener('click',()=>window.print());
 ['rcLogo','rcSignature','rccLogo','rccSignature'].forEach(id=>$(id).addEventListener('load',()=>{if(currentTab==='receipt')fitReceiptPreview()}));
 window.addEventListener('resize',()=>{if(currentTab==='receipt')fitReceiptPreview()});
-/* ===== Receipt Classic (A4 portrait) ===== */
+/* ===== Receipt Classic (A4 portrait / landscape) ===== */
+document.querySelectorAll('#rcOriSeg button').forEach(b=>b.addEventListener('click',()=>{rccLand=b.dataset.ori==='landscape';try{localStorage.setItem('rccOri',b.dataset.ori)}catch(e){}applyPageMargin();fitReceiptPreview()}));
 function setRcStyle(st){
   rcStyle=st==='classic'?'classic':'modern';
   $('receiptPaper').classList.toggle('rc-hidden',rcStyle==='classic');
@@ -1391,7 +1400,7 @@ window.addEventListener('beforeprint',()=>{
   if(currentTab!=='receipt'||!receiptInv)return;
   document.body.classList.add('print-receipt');_title0=document.title;
   document.title=rcNo(receiptInv.invoiceNo,rcStyle==='classic').replace(/[\\\/:*?"<>|]+/g,'-');
-  applyPageMargin();fitOnePage(rcStyle==='classic'?'rccInner':'rcInner','rcFitNote',rcStyle==='classic');
+  applyPageMargin();fitOnePage(rcStyle==='classic'?'rccInner':'rcInner','rcFitNote',rcStyle==='classic'&&rccLand);
 });
 window.addEventListener('afterprint',()=>{
   if(!document.body.classList.contains('print-receipt'))return;
