@@ -155,7 +155,7 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
  body.no-fit .invoice-paper{max-height:none!important;overflow:visible!important}
  body.print-receipt #tab-editor{display:none!important}body.print-receipt #tab-receipt{display:block!important}
  body .receipt-paper{transform:none!important;margin:0!important;box-shadow:none!important;padding:0!important;width:100%!important;min-height:0!important;max-height:calc(297mm - 2*var(--pm,12.7mm) - 1.5mm);overflow:hidden;break-inside:avoid}
- body .receipt-paper.rc-classic{max-height:calc(210mm - 2*var(--pm,12.7mm) - 1.5mm)}
+ body .receipt-paper.rc-classic{max-height:calc(297mm - 2*var(--pm,12.7mm) - 1.5mm)}
  body.no-fit .receipt-paper{max-height:none!important;overflow:visible!important}
  .rc-table tr,.rc-bottom,.rc-terb,.rcc-table tr,.rcc-bottom{break-inside:avoid;page-break-inside:avoid}
  .inv-items-table tr,.inv-bottom-grid,.invoice-footer,.terbilang-box,.notes-box,.invoice-summary tr,.bank-item,.signature-box{break-inside:avoid;page-break-inside:avoid}
@@ -198,7 +198,7 @@ html,body,.invoice-paper,.invoice-paper *{-webkit-print-color-adjust:exact!impor
 .rc-sign .nm{font-weight:700}
 .rc-seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:#fff}.rc-seg button{border:0;background:#fff;padding:8px 14px;font-weight:650;font-size:13px;cursor:pointer;color:var(--secondary)}.rc-seg button.on{background:var(--primary);color:#fff}
 .rc-hidden{display:none!important}
-.receipt-paper.rc-classic{width:297mm;min-height:210mm;font-size:10px;line-height:1.4}
+.receipt-paper.rc-classic{width:210mm;min-height:297mm;font-size:10px;line-height:1.4}
 .receipt-paper.rc-classic,.receipt-paper.rc-classic *{font-family:Arial,Helvetica,sans-serif}
 .rcc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
 .rcc-co{display:flex;gap:12px;align-items:flex-start}.rcc-logo{width:88px;height:88px;object-fit:contain;flex:none}
@@ -721,14 +721,14 @@ function setViewOnly(v){$('editorLayout').classList.toggle('view-only',v)}
 let _a4px=0,_pm=12.7,_ori='portrait',rcStyle='modern',rccPick=null;
 function applyPageMargin(){
   const m=Math.min(20,Math.max(5,Number(settings.pageMargin)||12.7));
-  const ori=(rcStyle==='classic'&&currentTab==='receipt')?'landscape':'portrait';
+  const ori='portrait';
   if(m!==_pm||ori!==_ori||!document.getElementById('pageStyle')){_pm=m;_ori=ori;_a4px=0;document.documentElement.style.setProperty('--pm',m+'mm');let s=document.getElementById('pageStyle');if(!s){s=document.createElement('style');s.id='pageStyle';document.head.appendChild(s)}s.textContent='@page{size:A4 '+ori+';margin:'+m+'mm}'}
   document.body.classList.toggle('no-fit',settings.autoFit===false);
 }
 function a4h(land){const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;height:'+((land?210:297)-2*_pm)+'mm;width:1px';document.body.appendChild(m);const h=m.offsetHeight;m.remove();return h}
 function fitOnePage(pid,nid,land){
   const inner=$(pid||'paperInner');if(!inner)return;
-  const full=land?a4h(true):(_a4px||(_a4px=a4h(false)));
+  const full=_a4px||(_a4px=a4h(false));
   inner.style.zoom=1;
   if(settings.autoFit===false){const n0=$(nid||'fitNote');if(n0)n0.textContent='';return}
   const h=inner.offsetHeight;if(!h)return;
@@ -1346,7 +1346,7 @@ $('rcBack').addEventListener('click',()=>switchTab(receiptBack));
 $('rcPrint').addEventListener('click',()=>window.print());
 ['rcLogo','rcSignature','rccLogo','rccSignature'].forEach(id=>$(id).addEventListener('load',()=>{if(currentTab==='receipt')fitReceiptPreview()}));
 window.addEventListener('resize',()=>{if(currentTab==='receipt')fitReceiptPreview()});
-/* ===== Receipt Classic (A4 landscape) ===== */
+/* ===== Receipt Classic (A4 portrait) ===== */
 function setRcStyle(st){
   rcStyle=st==='classic'?'classic':'modern';
   $('receiptPaper').classList.toggle('rc-hidden',rcStyle==='classic');
