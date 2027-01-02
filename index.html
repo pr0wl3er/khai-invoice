@@ -451,7 +451,7 @@ html.viewer #viewerMsg{display:block}
           <tr id="sumRowPaid"><td id="pvPaidLabel">Sudah Dibayar</td><td class="text-right" id="pvPaid">Rp0</td></tr>
           <tr id="sumRowRemaining"><td>Amount Due (Net)</td><td class="text-right" id="pvRemaining">Rp0</td></tr>
         </table>
-        <div class="terbilang-box"><strong>Terbilang (Inwords):</strong> <span id="pvWords">Nol rupiah</span></div>
+        <div class="terbilang-box"><strong>Terbilang (Inwords):</strong> <span id="pvWords">Nol rupiah</span><div id="pvRestWordsRow" style="display:none;margin-top:4px"><strong>Terbilang Sisa Tagihan:</strong> <span id="pvRestWords"></span></div></div>
         <div class="notes-box" id="pvNotesBox" style="display:none"><strong id="pvNotesTitle">Catatan</strong><div id="pvNotes"></div></div>
         <div class="inv-bottom-grid">
           <div class="payment-box"><h4>PAYMENT INFORMATION</h4><div id="pvBank"></div><div id="pvPdfLink" style="display:none;margin-top:8px;font-size:10px"></div></div>
@@ -963,6 +963,7 @@ function updatePreview(){
   applyInvoiceDisplay();
   $('pvSubtotal').textContent=rupiah(d.subtotal);$('pvDiscount').textContent='-'+rupiah(d.discount);$('pvDpp').textContent=rupiah(d.dpp);$('pvTax').textContent=rupiah(d.tax)+` (${d.taxPercent}%)`;$('pvTotal').textContent=rupiah(d.total);$('pvPph').textContent='-'+rupiah(d.pph);$('pvNet').textContent=rupiah(d.net);$('pvPphLabel').textContent=`PPh Pasal 23 (${d.pphPercent}%)`;if(!(d.pphPercent>0)){$('sumRowPph').style.display='none';$('sumRowNet').style.display='none'}$('pvPaid').textContent=(d.amountPaid>0?'-':'')+rupiah(d.amountPaid);$('pvRemaining').textContent=rupiah(d.remaining);$('pvDpLabel').textContent=L.dp+(d.dpDate?' ('+dateFmt(d.dpDate)+')':'');$('pvDp').textContent='-'+rupiah(d.dp);if(!(d.dp>0))$('sumRowDp').style.display='none';$('pvPaidLabel').textContent=d.dp>0?'Pembayaran Lain (di luar DP)':'Sudah Dibayar';
   $('pvWords').textContent=getWords(d.total);
+  {const show=d.remaining>0&&d.remaining!==d.total&&(s.summary||{}).remaining!==false;$('pvRestWordsRow').style.display=show?'':'none';$('pvRestWords').textContent=show?getWords(d.remaining):''}
   document.querySelectorAll('.sum-extra').forEach(e=>e.remove());
   d.extras.filter(x=>x.amount>0).forEach(x=>$('sumRowPaid').insertAdjacentHTML('beforebegin',`<tr class="sum-extra"><td>${escapeHtml(x.name||'Biaya opsional')} (sudah dibayar)</td><td class="text-right">-${rupiah(x.amount)}</td></tr>`));
   if(d.extraPaid>0)$('pvPaidLabel').textContent='Pembayaran Lain';
